@@ -50,3 +50,11 @@ fly.toml
 test-results/
 playwright-report/
 **/*.log
+
+# Local Mini Symphony workspaces — never deploy
+workspaces/
+.mini-symphony-evidence/
+
+# Local private and diagnostic data
+.hbl-private/
+telemetry/

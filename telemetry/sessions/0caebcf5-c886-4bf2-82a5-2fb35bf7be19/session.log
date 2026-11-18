@@ -393,3 +393,437 @@
 2026-11-18T17:58:35.364Z +2888.8s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
 2026-11-18T17:58:37.980Z +2891.4s heartbeat (syncing) Coordinator syncing.
 2026-11-18T17:58:38.830Z +2892.2s phase_changed (waiting) Now waiting.
+2026-11-18T17:59:39.186Z +2952.6s heartbeat (syncing) Coordinator syncing.
+2026-11-18T17:59:42.003Z +2955.4s phase_changed (waiting) Now waiting.
+2026-11-18T17:59:54.186Z +2967.6s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:00:09.188Z +2982.6s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:00:24.189Z +2997.6s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:00:30.312Z +3003.7s phase_changed (syncing) Now syncing.
+2026-11-18T18:00:30.312Z +3003.7s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:00:39.212Z +3012.6s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:00:39.257Z +3012.7s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:00:42.688Z +3016.1s phase_changed (waiting) Now waiting.
+2026-11-18T18:00:54.215Z +3027.6s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:01:09.222Z +3042.6s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:01:24.223Z +3057.6s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:01:31.008Z +3064.4s phase_changed (syncing) Now syncing.
+2026-11-18T18:01:31.008Z +3064.4s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:01:37.170Z +3070.6s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:01:40.005Z +3073.4s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:01:40.926Z +3074.3s phase_changed (waiting) Now waiting.
+2026-11-18T18:01:55.005Z +3088.4s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:02:10.009Z +3103.4s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:02:25.011Z +3118.4s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:02:32.285Z +3125.7s phase_changed (syncing) Now syncing.
+2026-11-18T18:02:32.285Z +3125.7s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:02:39.305Z +3132.7s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:02:42.089Z +3135.5s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:02:43.006Z +3136.4s phase_changed (waiting) Now waiting.
+2026-11-18T18:02:57.091Z +3150.5s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:03:12.094Z +3165.5s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:03:27.092Z +3180.5s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:03:34.331Z +3187.7s phase_changed (syncing) Now syncing.
+2026-11-18T18:03:34.332Z +3187.7s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:03:40.890Z +3194.3s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:03:43.219Z +3196.6s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:03:44.155Z +3197.6s phase_changed (waiting) Now waiting.
+2026-11-18T18:03:58.222Z +3211.6s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:04:13.226Z +3226.6s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:04:28.228Z +3241.6s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:04:35.482Z +3248.9s phase_changed (syncing) Now syncing.
+2026-11-18T18:04:35.483Z +3248.9s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:04:41.614Z +3255.0s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:04:44.254Z +3257.7s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:04:45.268Z +3258.7s phase_changed (waiting) Now waiting.
+2026-11-18T18:04:59.257Z +3272.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:05:14.260Z +3287.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:05:29.262Z +3302.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:05:36.591Z +3310.0s phase_changed (syncing) Now syncing.
+2026-11-18T18:05:36.591Z +3310.0s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:05:42.553Z +3316.0s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:05:45.047Z +3318.5s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:05:45.936Z +3319.3s phase_changed (waiting) Now waiting.
+2026-11-18T18:06:00.049Z +3333.5s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:06:15.052Z +3348.5s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:06:30.056Z +3363.5s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:06:37.267Z +3370.7s phase_changed (syncing) Now syncing.
+2026-11-18T18:06:37.267Z +3370.7s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:06:44.191Z +3377.6s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:06:46.851Z +3380.3s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:06:47.809Z +3381.2s phase_changed (waiting) Now waiting.
+2026-11-18T18:07:01.855Z +3395.3s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:07:16.856Z +3410.3s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:07:31.860Z +3425.3s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:07:39.112Z +3432.5s phase_changed (syncing) Now syncing.
+2026-11-18T18:07:39.112Z +3432.5s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:07:46.702Z +3440.1s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:07:49.233Z +3442.6s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:07:50.105Z +3443.5s phase_changed (waiting) Now waiting.
+2026-11-18T18:08:04.235Z +3457.6s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:08:19.237Z +3472.6s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:08:34.240Z +3487.6s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:08:41.422Z +3494.8s phase_changed (syncing) Now syncing.
+2026-11-18T18:08:41.422Z +3494.8s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:08:49.239Z +3502.6s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:08:51.334Z +3504.7s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:08:55.358Z +3508.8s phase_changed (waiting) Now waiting.
+2026-11-18T18:09:04.241Z +3517.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:09:19.242Z +3532.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:09:34.245Z +3547.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:09:43.679Z +3557.1s phase_changed (syncing) Now syncing.
+2026-11-18T18:09:43.679Z +3557.1s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:09:49.247Z +3562.7s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:09:54.729Z +3568.1s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:09:58.030Z +3571.4s phase_changed (waiting) Now waiting.
+2026-11-18T18:10:04.248Z +3577.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:10:19.251Z +3592.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:10:34.250Z +3607.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:10:46.336Z +3619.7s phase_changed (syncing) Now syncing.
+2026-11-18T18:10:46.336Z +3619.7s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:10:49.252Z +3622.7s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:10:53.715Z +3627.1s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:10:57.654Z +3631.1s phase_changed (waiting) Now waiting.
+2026-11-18T18:11:04.253Z +3637.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:11:19.254Z +3652.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:11:34.255Z +3667.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:11:48.964Z +3682.4s phase_changed (syncing) Now syncing.
+2026-11-18T18:11:48.964Z +3682.4s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:11:49.256Z +3682.7s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:11:56.385Z +3689.8s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:11:59.786Z +3693.2s phase_changed (waiting) Now waiting.
+2026-11-18T18:12:04.258Z +3697.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:12:19.261Z +3712.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:12:34.264Z +3727.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:12:49.266Z +3742.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:12:51.133Z +3744.5s phase_changed (syncing) Now syncing.
+2026-11-18T18:12:51.133Z +3744.5s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:12:57.460Z +3750.9s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:13:00.828Z +3754.2s phase_changed (waiting) Now waiting.
+2026-11-18T18:13:04.268Z +3757.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:13:19.267Z +3772.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:13:34.268Z +3787.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:13:49.268Z +3802.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:13:52.153Z +3805.6s phase_changed (syncing) Now syncing.
+2026-11-18T18:13:52.153Z +3805.6s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:13:59.243Z +3812.6s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:14:02.587Z +3816.0s phase_changed (waiting) Now waiting.
+2026-11-18T18:14:04.272Z +3817.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:14:19.274Z +3832.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:14:34.275Z +3847.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:14:49.279Z +3862.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:14:53.931Z +3867.3s phase_changed (syncing) Now syncing.
+2026-11-18T18:14:53.931Z +3867.3s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:15:02.469Z +3875.9s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:15:05.284Z +3878.7s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:15:06.173Z +3879.6s phase_changed (waiting) Now waiting.
+2026-11-18T18:15:20.285Z +3893.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:15:35.290Z +3908.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:15:50.291Z +3923.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:15:54.478Z +3927.9s phase_changed (syncing) Now syncing.
+2026-11-18T18:15:54.478Z +3927.9s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:16:01.308Z +3934.7s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:16:04.887Z +3938.3s phase_changed (waiting) Now waiting.
+2026-11-18T18:16:05.293Z +3938.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:16:20.294Z +3953.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:16:35.295Z +3968.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:16:50.296Z +3983.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:16:56.222Z +3989.6s phase_changed (syncing) Now syncing.
+2026-11-18T18:16:56.222Z +3989.6s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:17:03.267Z +3996.7s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:17:05.686Z +3999.1s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:17:06.559Z +4000.0s phase_changed (waiting) Now waiting.
+2026-11-18T18:17:20.687Z +4014.1s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:17:35.691Z +4029.1s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:17:50.694Z +4044.1s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:17:57.895Z +4051.3s phase_changed (syncing) Now syncing.
+2026-11-18T18:17:57.895Z +4051.3s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:18:05.302Z +4058.7s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:18:08.106Z +4061.5s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:18:09.417Z +4062.8s phase_changed (waiting) Now waiting.
+2026-11-18T18:18:23.110Z +4076.5s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:18:38.112Z +4091.5s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:18:53.114Z +4106.5s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:19:00.760Z +4114.2s phase_changed (syncing) Now syncing.
+2026-11-18T18:19:00.761Z +4114.2s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:19:08.483Z +4121.9s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:19:08.527Z +4121.9s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:19:12.165Z +4125.6s phase_changed (waiting) Now waiting.
+2026-11-18T18:19:23.485Z +4136.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:19:38.489Z +4151.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:19:53.493Z +4166.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:20:03.527Z +4176.9s phase_changed (syncing) Now syncing.
+2026-11-18T18:20:03.527Z +4176.9s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:20:08.493Z +4181.9s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:20:14.581Z +4188.0s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:20:18.227Z +4191.6s phase_changed (waiting) Now waiting.
+2026-11-18T18:20:23.494Z +4196.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:20:38.496Z +4211.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:20:53.499Z +4226.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:21:03.533Z +4236.9s phase_changed (syncing) Now syncing.
+2026-11-18T18:21:03.533Z +4236.9s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:21:08.501Z +4241.9s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:21:13.100Z +4246.5s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:21:16.541Z +4249.9s phase_changed (waiting) Now waiting.
+2026-11-18T18:21:23.504Z +4256.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:21:38.505Z +4271.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:21:53.506Z +4286.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:22:04.857Z +4298.3s phase_changed (syncing) Now syncing.
+2026-11-18T18:22:04.857Z +4298.3s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:22:08.507Z +4301.9s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:22:13.117Z +4306.5s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:22:16.711Z +4310.1s phase_changed (waiting) Now waiting.
+2026-11-18T18:22:23.507Z +4316.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:22:38.508Z +4331.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:22:53.509Z +4346.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:23:05.025Z +4358.4s phase_changed (syncing) Now syncing.
+2026-11-18T18:23:05.025Z +4358.4s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:23:08.510Z +4361.9s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:23:14.668Z +4368.1s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:23:18.312Z +4371.7s phase_changed (waiting) Now waiting.
+2026-11-18T18:23:23.512Z +4376.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:23:38.514Z +4391.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:23:53.517Z +4406.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:24:06.631Z +4420.0s phase_changed (syncing) Now syncing.
+2026-11-18T18:24:06.631Z +4420.0s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:24:08.517Z +4421.9s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:24:15.346Z +4428.7s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:24:18.779Z +4432.2s phase_changed (waiting) Now waiting.
+2026-11-18T18:24:23.519Z +4436.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:24:38.521Z +4451.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:24:53.525Z +4466.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:25:07.105Z +4480.5s phase_changed (syncing) Now syncing.
+2026-11-18T18:25:07.105Z +4480.5s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:25:08.524Z +4481.9s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:25:13.598Z +4487.0s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:25:17.079Z +4490.5s phase_changed (waiting) Now waiting.
+2026-11-18T18:25:23.526Z +4496.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:25:38.527Z +4511.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:25:53.528Z +4526.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:26:08.424Z +4541.8s phase_changed (syncing) Now syncing.
+2026-11-18T18:26:08.424Z +4541.8s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:26:08.529Z +4541.9s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:26:16.550Z +4549.9s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:26:19.858Z +4553.2s phase_changed (waiting) Now waiting.
+2026-11-18T18:26:23.533Z +4556.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:26:38.532Z +4571.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:26:53.533Z +4586.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:27:08.534Z +4601.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:27:11.181Z +4604.6s phase_changed (syncing) Now syncing.
+2026-11-18T18:27:11.181Z +4604.6s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:27:18.910Z +4612.3s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:27:22.135Z +4615.5s phase_changed (waiting) Now waiting.
+2026-11-18T18:27:23.535Z +4616.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:27:38.539Z +4631.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:27:53.541Z +4646.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:28:08.543Z +4661.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:28:13.476Z +4666.9s phase_changed (syncing) Now syncing.
+2026-11-18T18:28:13.476Z +4666.9s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:28:23.546Z +4676.9s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:28:23.592Z +4677.0s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:28:27.405Z +4680.8s phase_changed (waiting) Now waiting.
+2026-11-18T18:28:38.549Z +4691.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:28:53.551Z +4706.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:29:08.554Z +4721.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:29:15.704Z +4729.1s phase_changed (syncing) Now syncing.
+2026-11-18T18:29:15.704Z +4729.1s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:29:24.324Z +4737.7s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:29:24.358Z +4737.7s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:29:28.236Z +4741.6s phase_changed (waiting) Now waiting.
+2026-11-18T18:29:39.327Z +4752.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:29:54.329Z +4767.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:30:09.332Z +4782.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:30:16.541Z +4789.9s phase_changed (syncing) Now syncing.
+2026-11-18T18:30:16.541Z +4789.9s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:30:24.334Z +4797.7s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:30:26.771Z +4800.2s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:30:30.518Z +4803.9s phase_changed (waiting) Now waiting.
+2026-11-18T18:30:39.335Z +4812.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:30:54.337Z +4827.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:31:09.341Z +4842.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:31:18.818Z +4852.2s phase_changed (syncing) Now syncing.
+2026-11-18T18:31:18.818Z +4852.2s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:31:24.342Z +4857.7s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:31:27.046Z +4860.4s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:31:30.847Z +4864.2s phase_changed (waiting) Now waiting.
+2026-11-18T18:31:39.343Z +4872.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:31:54.348Z +4887.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:32:09.351Z +4902.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:32:19.138Z +4912.5s phase_changed (syncing) Now syncing.
+2026-11-18T18:32:19.138Z +4912.5s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:32:24.352Z +4917.7s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:32:26.301Z +4919.7s sync_finished (syncing) Linear refresh: 587 issues, 171 enabled.
+2026-11-18T18:32:29.452Z +4922.8s phase_changed (waiting) Now waiting.
+2026-11-18T18:32:39.360Z +4932.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:32:54.361Z +4947.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:33:09.363Z +4962.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:33:20.701Z +4974.1s phase_changed (syncing) Now syncing.
+2026-11-18T18:33:20.701Z +4974.1s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:33:24.364Z +4977.7s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:33:28.383Z +4981.8s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:33:32.226Z +4985.6s phase_changed (waiting) Now waiting.
+2026-11-18T18:33:32.232Z +4985.6s queue_snapshot (waiting) No runnable tasks. Held: Unfinished prerequisites: SHE-63. Unfinished prerequisites: SHE-580. Missing dispatch approval labels: hbl-agent-ready, hbl-coordinator-approved.
+2026-11-18T18:33:39.364Z +4992.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:33:54.368Z +5007.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:34:09.368Z +5022.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:34:23.512Z +5036.9s phase_changed (syncing) Now syncing.
+2026-11-18T18:34:23.512Z +5036.9s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:34:24.368Z +5037.8s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:34:31.129Z +5044.5s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:34:34.847Z +5048.2s phase_changed (waiting) Now waiting.
+2026-11-18T18:34:39.370Z +5052.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:34:54.375Z +5067.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:35:09.379Z +5082.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:35:24.381Z +5097.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:35:26.162Z +5099.5s phase_changed (syncing) Now syncing.
+2026-11-18T18:35:26.162Z +5099.5s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:35:33.743Z +5107.1s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:35:37.027Z +5110.4s phase_changed (waiting) Now waiting.
+2026-11-18T18:35:39.381Z +5112.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:35:54.382Z +5127.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:36:09.385Z +5142.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:36:24.390Z +5157.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:36:28.351Z +5161.7s phase_changed (syncing) Now syncing.
+2026-11-18T18:36:28.351Z +5161.7s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:36:37.142Z +5170.5s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:36:40.289Z +5173.7s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:36:41.285Z +5174.7s phase_changed (waiting) Now waiting.
+2026-11-18T18:36:55.290Z +5188.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:37:10.293Z +5203.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:37:25.295Z +5218.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:37:29.592Z +5223.0s phase_changed (syncing) Now syncing.
+2026-11-18T18:37:29.592Z +5223.0s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:37:37.547Z +5230.9s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:37:40.312Z +5233.7s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:37:40.993Z +5234.4s phase_changed (waiting) Now waiting.
+2026-11-18T18:37:55.313Z +5248.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:38:10.316Z +5263.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:38:25.320Z +5278.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:38:32.279Z +5285.7s phase_changed (syncing) Now syncing.
+2026-11-18T18:38:32.280Z +5285.7s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:38:40.322Z +5293.7s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:38:44.211Z +5297.6s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:38:47.546Z +5300.9s phase_changed (waiting) Now waiting.
+2026-11-18T18:38:55.324Z +5308.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:39:10.328Z +5323.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:39:25.328Z +5338.7s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:39:32.787Z +5346.2s phase_changed (syncing) Now syncing.
+2026-11-18T18:39:32.787Z +5346.2s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:39:40.280Z +5353.7s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:39:43.055Z +5356.4s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:39:44.119Z +5357.5s phase_changed (waiting) Now waiting.
+2026-11-18T18:39:58.059Z +5371.4s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:40:13.061Z +5386.4s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:40:28.063Z +5401.4s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:40:35.315Z +5408.7s phase_changed (syncing) Now syncing.
+2026-11-18T18:40:35.315Z +5408.7s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:40:42.983Z +5416.4s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:40:45.427Z +5418.8s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:40:46.396Z +5419.8s phase_changed (waiting) Now waiting.
+2026-11-18T18:41:00.429Z +5433.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:41:15.430Z +5448.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:41:30.433Z +5463.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:41:37.588Z +5471.0s phase_changed (syncing) Now syncing.
+2026-11-18T18:41:37.588Z +5471.0s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:41:45.432Z +5478.8s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:41:48.436Z +5481.8s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:41:51.970Z +5485.3s phase_changed (waiting) Now waiting.
+2026-11-18T18:42:00.433Z +5493.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:42:15.437Z +5508.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:42:30.441Z +5523.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:42:40.292Z +5533.7s phase_changed (syncing) Now syncing.
+2026-11-18T18:42:40.292Z +5533.7s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:42:45.442Z +5538.8s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:42:49.238Z +5542.6s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:42:52.760Z +5546.1s phase_changed (waiting) Now waiting.
+2026-11-18T18:43:00.443Z +5553.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:43:15.448Z +5568.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:43:30.447Z +5583.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:43:40.971Z +5594.3s phase_changed (syncing) Now syncing.
+2026-11-18T18:43:40.971Z +5594.3s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:43:45.448Z +5598.8s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:43:48.184Z +5601.6s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:43:52.412Z +5605.8s phase_changed (waiting) Now waiting.
+2026-11-18T18:44:00.450Z +5613.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:44:15.453Z +5628.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:44:30.455Z +5643.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:44:43.696Z +5657.1s phase_changed (syncing) Now syncing.
+2026-11-18T18:44:43.696Z +5657.1s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:44:45.456Z +5658.8s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:44:50.389Z +5663.8s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:44:53.697Z +5667.1s phase_changed (waiting) Now waiting.
+2026-11-18T18:45:00.457Z +5673.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:45:15.458Z +5688.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:45:30.459Z +5703.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:45:44.985Z +5718.4s phase_changed (syncing) Now syncing.
+2026-11-18T18:45:44.985Z +5718.4s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:45:45.460Z +5718.8s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:45:52.909Z +5726.3s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:45:56.392Z +5729.8s phase_changed (waiting) Now waiting.
+2026-11-18T18:46:00.462Z +5733.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:46:15.463Z +5748.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:46:30.464Z +5763.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:46:45.465Z +5778.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:46:47.699Z +5781.1s phase_changed (syncing) Now syncing.
+2026-11-18T18:46:47.699Z +5781.1s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:46:56.221Z +5789.6s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:46:59.834Z +5793.2s phase_changed (waiting) Now waiting.
+2026-11-18T18:47:00.470Z +5793.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:47:15.471Z +5808.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:47:30.472Z +5823.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:47:45.473Z +5838.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:47:48.109Z +5841.5s phase_changed (syncing) Now syncing.
+2026-11-18T18:47:48.109Z +5841.5s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:47:56.701Z +5850.1s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:48:00.071Z +5853.4s phase_changed (waiting) Now waiting.
+2026-11-18T18:48:00.477Z +5853.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:48:15.478Z +5868.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:48:30.479Z +5883.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:48:45.479Z +5898.8s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:48:48.379Z +5901.7s phase_changed (syncing) Now syncing.
+2026-11-18T18:48:48.379Z +5901.7s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:48:55.844Z +5909.2s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:48:59.426Z +5912.8s phase_changed (waiting) Now waiting.
+2026-11-18T18:49:00.483Z +5913.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:49:15.484Z +5928.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:49:30.485Z +5943.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:49:45.485Z +5958.9s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:49:50.774Z +5964.1s phase_changed (syncing) Now syncing.
+2026-11-18T18:49:50.775Z +5964.1s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:50:00.287Z +5973.7s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:50:02.784Z +5976.2s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:50:03.643Z +5977.0s phase_changed (waiting) Now waiting.
+2026-11-18T18:50:17.785Z +5991.2s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:50:32.788Z +6006.2s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:50:47.789Z +6021.2s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:50:51.952Z +6025.3s phase_changed (syncing) Now syncing.
+2026-11-18T18:50:51.952Z +6025.3s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:51:01.031Z +6034.4s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:51:03.639Z +6037.0s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:51:04.691Z +6038.1s phase_changed (waiting) Now waiting.
+2026-11-18T18:51:18.642Z +6052.0s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:51:33.646Z +6067.0s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:51:48.648Z +6082.0s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:51:53.001Z +6086.4s phase_changed (syncing) Now syncing.
+2026-11-18T18:51:53.001Z +6086.4s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:52:01.311Z +6094.7s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:52:03.898Z +6097.3s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:52:04.914Z +6098.3s phase_changed (waiting) Now waiting.
+2026-11-18T18:52:18.900Z +6112.3s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:52:33.902Z +6127.3s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:52:48.904Z +6142.3s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:52:53.206Z +6146.6s phase_changed (syncing) Now syncing.
+2026-11-18T18:52:53.206Z +6146.6s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:53:00.350Z +6153.7s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:53:03.664Z +6157.0s phase_changed (waiting) Now waiting.
+2026-11-18T18:53:03.904Z +6157.3s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:53:18.904Z +6172.3s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:53:33.905Z +6187.3s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:53:48.907Z +6202.3s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:53:54.961Z +6208.3s phase_changed (syncing) Now syncing.
+2026-11-18T18:53:54.961Z +6208.3s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-18T18:54:01.848Z +6215.2s sync_finished (syncing) Linear refresh: 590 issues, 171 enabled.
+2026-11-18T18:54:04.608Z +6218.0s heartbeat (syncing) Coordinator syncing.
+2026-11-18T18:54:05.485Z +6218.8s phase_changed (waiting) Now waiting.
+2026-11-18T18:54:19.609Z +6233.0s heartbeat (waiting) Coordinator waiting.
+2026-11-18T18:54:22.263Z +6235.6s operator_intervention (waiting) External SIGINT received (operator or supervisor).
+2026-11-18T18:54:23.582Z +6236.9s session_stopped (stopped) Session stopped: external_SIGINT

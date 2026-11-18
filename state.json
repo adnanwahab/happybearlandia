@@ -5729,5 +5729,52 @@
     "exitCode": 0,
     "pullRequestUrl": "https://github.com/adnanwahab/happybearlandia/pull/559",
     "importedExistingPullRequest": true
+  },
+  "SHE-1041": {
+    "status": "pr_created",
+    "sessionId": "8122fbd5-6687-4f50-a112-dc22d1e62a8b",
+    "attempt": 1,
+    "startedAt": "2026-11-18T18:55:23.329Z",
+    "finishedAt": "2026-11-18T19:00:07.334Z",
+    "log": "logs/SHE-1041.log",
+    "exitCode": 0,
+    "pullRequestUrl": "https://github.com/adnanwahab/happybearlandia/pull/560",
+    "importedExistingPullRequest": true
+  },
+  "SHE-1042": {
+    "status": "pr_created",
+    "sessionId": "285dc480-8e95-4470-bcc0-43f4ed1b94b0",
+    "attempt": 1,
+    "startedAt": "2026-11-18T19:31:34.073Z",
+    "finishedAt": "2026-11-18T19:40:15.521Z",
+    "log": "logs/SHE-1042.log",
+    "exitCode": 0,
+    "publishError": "Error: git add failed: The following paths are ignored by one of your .gitignore files:\n.mini-symphony-evidence\nhint: Use -f if you really want to add them.\nhint: Turn this message off by running\nhint: \"git config advice.addIgnoredFile false\"",
+    "pullRequestUrl": "https://github.com/adnanwahab/happybearlandia/pull/562",
+    "importedExistingPullRequest": true
+  },
+  "SHE-1043": {
+    "status": "pr_created",
+    "sessionId": "46ecdd5e-40db-4456-8b85-0697139f8643",
+    "attempt": 1,
+    "startedAt": "2026-11-18T20:08:00.335Z",
+    "finishedAt": "2026-11-18T20:15:06.546Z",
+    "log": "logs/SHE-1043.log",
+    "exitCode": 0,
+    "publishError": "Error: git add failed: The following paths are ignored by one of your .gitignore files:\n.mini-symphony-evidence\nhint: Use -f if you really want to add them.\nhint: Turn this message off by running\nhint: \"git config advice.addIgnoredFile false\"",
+    "pullRequestUrl": "https://github.com/adnanwahab/happybearlandia/pull/563",
+    "importedExistingPullRequest": true
+  },
+  "SHE-1045": {
+    "status": "pr_created",
+    "sessionId": "6b76736f-24d9-474f-bb05-e3db7d17f649",
+    "attempt": 1,
+    "startedAt": "2026-11-18T20:32:52.497Z",
+    "finishedAt": "2026-11-18T20:36:20.834Z",
+    "log": "logs/SHE-1045.log",
+    "exitCode": 0,
+    "publishError": "Error: git add failed: The following paths are ignored by one of your .gitignore files:\n.mini-symphony-evidence\nhint: Use -f if you really want to add them.\nhint: Turn this message off by running\nhint: \"git config advice.addIgnoredFile false\"",
+    "pullRequestUrl": "https://github.com/adnanwahab/happybearlandia/pull/564",
+    "importedExistingPullRequest": true
   }
 }
