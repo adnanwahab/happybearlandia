@@ -70,7 +70,7 @@ async function refresh() {
 async function vote(item, value) {
   if (busy) return; busy = true; display(last.patches, last.votingEnabled);
   try {
-    const result = await api('/api/patch-votes/' + encodeURIComponent(item.id) + '/vote', { value });
+    const result = await api('/api/patch-votes/' + encodeURIComponent(item.id) + '/vote', { consent: true, value });
     last.patches = result.patches; status.textContent = 'Your vote was recorded.';
   } catch (error) { status.textContent = error.message; }
   finally { busy = false; display(last.patches, last.votingEnabled); }
@@ -82,6 +82,7 @@ suggestionForm.addEventListener('submit', async event => {
   try {
     const form = new FormData(suggestionForm);
     const response = await api('/api/patch-votes/suggestions', {
+      consent: true,
       title: String(form.get('title') || ''),
       details: String(form.get('details') || '')
     });
