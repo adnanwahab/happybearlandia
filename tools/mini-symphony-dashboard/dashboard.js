@@ -87,6 +87,8 @@ function render() {
   const project = projects.find(item => item.id === projectId), sessions = sessionsFor(project);
   if (!sessions.some(session => session.id === sessionId)) sessionId = sessions[0]?.id;
   const session = sessions.find(item => item.id === sessionId), m = session?.metrics;
+  const diagnosticLink = $('activity-export'); if (diagnosticLink) diagnosticLink.href = `/mini-symphony/activity?project=${encodeURIComponent(projectId ?? '')}`;
+  const flightLink = $('flight-history'); if (flightLink) flightLink.href = `/api/mini-symphony/history?project=${encodeURIComponent(projectId ?? '')}`;
   setOptions($('project-select'), projects.map(p => ({value:p.id,label:p.name ?? p.id})), projectId, 'No configured projects');
   setOptions($('session-select'), sessions.map(s => ({value:s.id,label:`${date(s.metrics?.startedAt ?? s.startedAt)} · ${s.metrics?.status ?? 'unknown'} · ${String(s.id).slice(0,8)}`})), sessionId, 'No instrumented sessions yet');
   const targetMs = number(m?.targetMs) || number(data?.targetHours || 25) * 3600000;

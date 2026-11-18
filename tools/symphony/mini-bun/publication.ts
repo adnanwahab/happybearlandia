@@ -8,8 +8,25 @@ export function publishDraft(command: Command, workspace: string, id: string, ba
     if (result.code !== 0) throw Error(`${bin} ${args[0]} failed: ${(result.stderr || result.stdout).trim()}`);
     return result.stdout.trim();
   };
-  const sourcePaths=['.',':(exclude).mini-symphony-evidence/**',':(exclude)artifacts/mini-symphony/**',':(top,exclude)tasks.json',':(top,exclude)state.json',':(top,exclude)project-binding.json',':(top,exclude).runner.lock/**'];
+  const sourcePaths=['.',':(exclude).mini-symphony-evidence',':(exclude).mini-symphony-evidence/**',':(exclude)artifacts/mini-symphony',':(exclude)artifacts/mini-symphony/**',':(top,exclude)tasks.json',':(top,exclude)state.json',':(top,exclude)project-binding.json',':(top,exclude).runner.lock',':(top,exclude).runner.lock/**'];
   const sourceStatus=()=>run('git',['status','--porcelain','--',...sourcePaths]);
+  const sourceFilesToStage=()=>{
+    const status=command('git',['status','--porcelain','-z','--untracked-files=all'],workspace);
+    if(status.code!==0)throw Error(`git status failed: ${(status.stderr||status.stdout).trim()}`);
+    const raw=status.stdout;
+    const fields=raw.split('\0'), files:string[]=[];
+    for(let i=0;i<fields.length;i++){
+      const record=fields[i];if(record.length<4)continue;
+      const status=record.slice(0,2), file=record.slice(3);
+      if(status.includes('R')||status.includes('C')) { const original=fields[++i];if(original)files.push(original); }
+      files.push(file);
+    }
+    const excluded=(file:string)=>{
+      const parts=file.replaceAll('\\','/').split('/');
+      return parts[0]==='.mini-symphony-evidence'||(parts[0]==='artifacts'&&parts[1]==='mini-symphony')||parts[0]==='.runner.lock'||['tasks.json','state.json','project-binding.json'].includes(parts[0]);
+    };
+    return [...new Set(files.filter(file=>file&&!excluded(file)))];
+  };
   const branch = `mini/${id}`;
   if (run('git', ['branch', '--show-current']) !== branch) throw Error(`Expected branch ${branch}`);
   run('gh', ['auth', 'status', '-h', 'github.com']);
@@ -40,7 +57,9 @@ export function publishDraft(command: Command, workspace: string, id: string, ba
     return pr.url as string;
   }
   if (sourceStatus()) {
-    run('git', ['add', '-A', '--', ...sourcePaths]);
+    const files=sourceFilesToStage();
+    if(!files.length)throw Error('Codex produced only local browser artifacts; no source changes to publish');
+    run('git', ['add', '-A', '--', ...files]);
     const staged=run('git',['diff','--cached','--name-only']).split('\n').filter(Boolean);
     if(staged.some(file=>file.startsWith('.mini-symphony-evidence/')||file.startsWith('artifacts/mini-symphony/')||['tasks.json','state.json','project-binding.json'].includes(file)||file.startsWith('.runner.lock/')))throw Error('Browser evidence must remain outside feature commits; preserve staged work for review');
     if(!staged.length)throw Error('Codex produced only local browser artifacts; no source changes to publish');

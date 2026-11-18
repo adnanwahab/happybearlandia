@@ -65,8 +65,25 @@ test('public suggestions remain pending and cannot modify the approved ballot', 
 test('deployment without signing secret is read-only and disallows votes', async () => {
   const handle = createPatchVotingHandler({ dbPath: ':memory:', secret: '' });
   try {
-    const response = await get(handle);
-    expect(response.body.votingEnabled).toBe(false);
+    const response = await handle(new Request('https://test.example/api/patch-votes'));
+    expect((await response.json()).votingEnabled).toBe(false);
     expect((await post(handle, '/U06/vote', '', { value: 1 })).status).toBe(503);
+  } finally { handle.close(); }
+});
+
+test('localhost requests work without explicit secret for local development', async () => {
+  const handle = createPatchVotingHandler({ dbPath: ':memory:', secret: '' });
+  try {
+    const firstResponse = await handle(new Request('http://localhost:3000/api/patch-votes'));
+    const cookie = firstResponse.headers.get('set-cookie')?.split(';')[0] || '';
+    const firstBody = await firstResponse.json();
+    expect(firstBody.votingEnabled).toBe(true);
+    const voted = await handle(new Request('http://localhost:3000/api/patch-votes/U06/vote', {
+      method: 'POST',
+      headers: { origin: 'http://localhost:3000', cookie, 'content-type': 'application/json' },
+      body: JSON.stringify({ value: 1 })
+    }));
+    expect(voted.status).toBe(200);
+    expect((await voted.json()).patches.find(p => p.id === 'U06').score).toBe(1);
   } finally { handle.close(); }
 });

@@ -1,0 +1,57 @@
+2026-11-17T23:41:38.768Z +0.0s session_started (starting) HBL Week 1 completion sprint: session started; target is 25 observed hours.
+2026-11-17T23:41:38.769Z +0.0s configuration (starting) Coordinator configured. Each Codex task has its own timeout; the session has no 1-hour limit.
+2026-11-17T23:41:38.773Z +0.0s phase_changed (syncing) Now syncing.
+2026-11-17T23:41:38.773Z +0.0s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-17T23:41:49.009Z +10.2s sync_finished (syncing) Linear refresh: 586 issues, 173 enabled.
+2026-11-17T23:41:53.351Z +14.6s phase_changed (waiting) Now waiting.
+2026-11-17T23:41:53.355Z +14.6s retry_started [SHE-970] (waiting) Retrying publication reconciliation for prior task output.
+2026-11-17T23:41:53.355Z +14.6s phase_changed (publishing) Now publishing.
+2026-11-17T23:41:53.355Z +14.6s publication_started [SHE-970] (publishing) Checking and publishing a ready-for-review PR.
+2026-11-17T23:41:58.267Z +19.5s heartbeat (publishing) 1 task(s) active.
+2026-11-17T23:41:58.268Z +19.5s pr_created [SHE-970] (publishing) New ready-for-review PR published; review and acceptance are pending.
+2026-11-17T23:41:58.270Z +19.5s phase_changed (waiting) Now waiting.
+2026-11-17T23:41:58.271Z +19.5s retry_started [SHE-969] (waiting) Retrying publication reconciliation for prior task output.
+2026-11-17T23:41:58.274Z +19.5s phase_changed (publishing) Now publishing.
+2026-11-17T23:41:58.274Z +19.5s publication_started [SHE-969] (publishing) Checking and publishing a ready-for-review PR.
+2026-11-17T23:42:04.579Z +25.8s pr_created [SHE-969] (publishing) New ready-for-review PR published; review and acceptance are pending.
+2026-11-17T23:42:04.581Z +25.8s phase_changed (waiting) Now waiting.
+2026-11-17T23:42:04.581Z +25.8s retry_started [SHE-967] (waiting) Retrying publication reconciliation for prior task output.
+2026-11-17T23:42:04.583Z +25.8s phase_changed (publishing) Now publishing.
+2026-11-17T23:42:04.583Z +25.8s publication_started [SHE-967] (publishing) Checking and publishing a ready-for-review PR.
+2026-11-17T23:42:09.653Z +30.9s pr_created [SHE-967] (publishing) New ready-for-review PR published; review and acceptance are pending.
+2026-11-17T23:42:09.654Z +30.9s phase_changed (waiting) Now waiting.
+2026-11-17T23:42:09.656Z +30.9s retry_started [SHE-965] (waiting) Retrying publication reconciliation for prior task output.
+2026-11-17T23:42:09.659Z +30.9s phase_changed (publishing) Now publishing.
+2026-11-17T23:42:09.659Z +30.9s publication_started [SHE-965] (publishing) Checking and publishing a ready-for-review PR.
+2026-11-17T23:42:14.848Z +36.1s heartbeat (publishing) 1 task(s) active.
+2026-11-17T23:42:14.848Z +36.1s pr_created [SHE-965] (publishing) New ready-for-review PR published; review and acceptance are pending.
+2026-11-17T23:42:14.850Z +36.1s phase_changed (waiting) Now waiting.
+2026-11-17T23:42:14.850Z +36.1s retry_started [SHE-964] (waiting) Retrying publication reconciliation for prior task output.
+2026-11-17T23:42:14.851Z +36.1s phase_changed (publishing) Now publishing.
+2026-11-17T23:42:14.851Z +36.1s publication_started [SHE-964] (publishing) Checking and publishing a ready-for-review PR.
+2026-11-17T23:42:20.066Z +41.3s pr_created [SHE-964] (publishing) New ready-for-review PR published; review and acceptance are pending.
+2026-11-17T23:42:20.068Z +41.3s phase_changed (waiting) Now waiting.
+2026-11-17T23:42:20.068Z +41.3s retry_started [SHE-963] (waiting) Retrying publication reconciliation for prior task output.
+2026-11-17T23:42:20.069Z +41.3s phase_changed (publishing) Now publishing.
+2026-11-17T23:42:20.070Z +41.3s publication_started [SHE-963] (publishing) Checking and publishing a ready-for-review PR.
+2026-11-17T23:42:25.395Z +46.6s pr_created [SHE-963] (publishing) New ready-for-review PR published; review and acceptance are pending.
+2026-11-17T23:42:25.396Z +46.6s phase_changed (waiting) Now waiting.
+2026-11-17T23:42:25.412Z +46.6s queue_snapshot (waiting) No runnable tasks. Held: Unfinished prerequisites: SHE-63. Unfinished prerequisites: SHE-580. Missing dispatch approval labels: hbl-agent-ready, hbl-coordinator-approved.
+2026-11-17T23:42:29.849Z +51.1s heartbeat (waiting) Coordinator waiting.
+2026-11-17T23:42:40.477Z +61.7s phase_changed (syncing) Now syncing.
+2026-11-17T23:42:40.477Z +61.7s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-17T23:42:44.850Z +66.1s heartbeat (syncing) Coordinator syncing.
+2026-11-17T23:42:53.328Z +74.6s sync_finished (syncing) Linear refresh: 586 issues, 167 enabled.
+2026-11-17T23:42:56.824Z +78.1s phase_changed (waiting) Now waiting.
+2026-11-17T23:42:56.829Z +78.1s queue_snapshot (waiting) No runnable tasks. Held: Unfinished prerequisites: SHE-63. Unfinished prerequisites: SHE-580. Missing dispatch approval labels: hbl-agent-ready, hbl-coordinator-approved.
+2026-11-17T23:42:59.851Z +81.1s heartbeat (waiting) Coordinator waiting.
+2026-11-17T23:43:14.852Z +96.1s heartbeat (waiting) Coordinator waiting.
+2026-11-17T23:43:29.858Z +111.1s heartbeat (waiting) Coordinator waiting.
+2026-11-17T23:43:42.067Z +123.3s phase_changed (syncing) Now syncing.
+2026-11-17T23:43:42.067Z +123.3s sync_started (syncing) Refreshing the configured Linear board and existing PRs.
+2026-11-17T23:43:44.859Z +126.1s heartbeat (syncing) Coordinator syncing.
+2026-11-17T23:43:55.692Z +136.9s sync_finished (syncing) Linear refresh: 586 issues, 167 enabled.
+2026-11-17T23:43:58.992Z +140.2s phase_changed (waiting) Now waiting.
+2026-11-17T23:43:59.860Z +141.1s heartbeat (waiting) Coordinator waiting.
+2026-11-17T23:44:09.636Z +150.9s operator_intervention (waiting) External SIGTERM received (operator or supervisor).
+2026-11-17T23:44:11.058Z +152.3s session_stopped (stopped) Session stopped: external_SIGTERM

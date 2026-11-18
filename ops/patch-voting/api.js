@@ -62,6 +62,14 @@ function sameOrigin(request) {
   const url = new URL(request.url);
   return request.headers.get('origin') === url.origin;
 }
+function isLocalRequest(request) {
+  try {
+    const { hostname } = new URL(request.url);
+    return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1' || hostname === '[::1]';
+  } catch {
+    return false;
+  }
+}
 
 export function createPatchVotingStore(options = {}) {
   const dbPath = options.dbPath || process.env.HBL_PATCH_VOTE_DB_PATH || resolve('.hbl-private/patch-votes.sqlite');
@@ -121,11 +129,13 @@ export function createPatchVotingStore(options = {}) {
 }
 
 export function createPatchVotingHandler(options = {}) {
-  const secret = options.secret ?? process.env.HBL_PATCH_VOTE_SECRET;
+  const configuredSecret = options.secret ?? process.env.HBL_PATCH_VOTE_SECRET;
+  const localDevSecret = randomBytes(32).toString('hex');
   const store = options.store || createPatchVotingStore(options);
   async function handle(request) {
     const url = new URL(request.url);
     const pathname = url.pathname.replace(/\/$/, '');
+    const secret = configuredSecret || (isLocalRequest(request) ? localDevSecret : '');
     let token = secret ? getSession(request, secret) : null;
     const fresh = Boolean(secret && !token);
     if (fresh) token = randomBytes(24).toString('hex');

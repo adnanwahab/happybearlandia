@@ -14,6 +14,9 @@ primary_region = 'dfw'
   HBL_REALITY_SHARE_DB_PATH = '/data/reality-shares.sqlite'
   # On the volume so /api/server-logs history survives machine stops and deploys.
   HBL_SERVER_LOG_DIR = '/data/server-logs'
+  HBL_POLICY_PREVIEW_DIR = '/data/policy-previews'
+  HBL_POLICY_PREVIEW_ORIGIN = 'https://happybearlandia.fly.dev'
+  HBL_POLICY_EMBED_ORIGINS = 'https://civic-synthesis.fly.dev'
 
 [build]
 

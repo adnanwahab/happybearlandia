@@ -4888,5 +4888,846 @@
     "finishedAt": "2026-11-17T16:25:28.063Z",
     "log": "logs/SHE-690.log",
     "exitCode": null
+  },
+  "SHE-676": {
+    "status": "interrupted",
+    "sessionId": "432576e6-84aa-4ae9-afcc-80c8d7a06671",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:25:20.063Z",
+    "finishedAt": "2026-11-17T21:26:08.665Z",
+    "log": "logs/SHE-676.log",
+    "exitCode": null
+  },
+  "SHE-970": {
+    "status": "pr_created",
+    "sessionId": "0caab26f-7949-4667-ab7e-67c5f7b15461",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:26:29.427Z",
+    "finishedAt": "2026-11-17T21:29:53.699Z",
+    "log": "logs/SHE-970.log",
+    "exitCode": 0,
+    "pullRequestUrl": "https://github.com/adnanwahab/happybearlandia/pull/550",
+    "importedExistingPullRequest": true
+  },
+  "SHE-969": {
+    "status": "pr_created",
+    "sessionId": "0caab26f-7949-4667-ab7e-67c5f7b15461",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:30:06.308Z",
+    "finishedAt": "2026-11-17T21:31:23.276Z",
+    "log": "logs/SHE-969.log",
+    "exitCode": 0,
+    "pullRequestUrl": "https://github.com/adnanwahab/happybearlandia/pull/551",
+    "importedExistingPullRequest": true
+  },
+  "SHE-967": {
+    "status": "pr_created",
+    "sessionId": "0caab26f-7949-4667-ab7e-67c5f7b15461",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:31:37.899Z",
+    "finishedAt": "2026-11-17T21:35:37.822Z",
+    "log": "logs/SHE-967.log",
+    "exitCode": 0,
+    "pullRequestUrl": "https://github.com/adnanwahab/happybearlandia/pull/552",
+    "importedExistingPullRequest": true
+  },
+  "SHE-965": {
+    "status": "pr_created",
+    "sessionId": "0caab26f-7949-4667-ab7e-67c5f7b15461",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:35:51.540Z",
+    "finishedAt": "2026-11-17T21:38:04.660Z",
+    "log": "logs/SHE-965.log",
+    "exitCode": 0,
+    "pullRequestUrl": "https://github.com/adnanwahab/happybearlandia/pull/553",
+    "importedExistingPullRequest": true
+  },
+  "SHE-964": {
+    "status": "pr_created",
+    "sessionId": "0caab26f-7949-4667-ab7e-67c5f7b15461",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:38:19.901Z",
+    "finishedAt": "2026-11-17T21:39:48.101Z",
+    "log": "logs/SHE-964.log",
+    "exitCode": 0,
+    "pullRequestUrl": "https://github.com/adnanwahab/happybearlandia/pull/554",
+    "importedExistingPullRequest": true
+  },
+  "SHE-963": {
+    "status": "pr_created",
+    "sessionId": "0caab26f-7949-4667-ab7e-67c5f7b15461",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:40:02.289Z",
+    "finishedAt": "2026-11-17T21:41:41.199Z",
+    "log": "logs/SHE-963.log",
+    "exitCode": 0,
+    "pullRequestUrl": "https://github.com/adnanwahab/happybearlandia/pull/555",
+    "importedExistingPullRequest": true
+  },
+  "SHE-962": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:41:51.320Z",
+    "finishedAt": "2026-11-17T21:41:55.969Z",
+    "log": "logs/SHE-962.log"
+  },
+  "SHE-961": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:41:55.988Z",
+    "finishedAt": "2026-11-17T21:41:59.510Z",
+    "log": "logs/SHE-961.log"
+  },
+  "SHE-960": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:41:59.547Z",
+    "finishedAt": "2026-11-17T21:42:02.670Z",
+    "log": "logs/SHE-960.log"
+  },
+  "SHE-959": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:42:02.690Z",
+    "finishedAt": "2026-11-17T21:42:05.823Z",
+    "log": "logs/SHE-959.log"
+  },
+  "SHE-958": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:42:05.844Z",
+    "finishedAt": "2026-11-17T21:42:09.400Z",
+    "log": "logs/SHE-958.log"
+  },
+  "SHE-957": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:42:09.413Z",
+    "finishedAt": "2026-11-17T21:42:13.164Z",
+    "log": "logs/SHE-957.log"
+  },
+  "SHE-956": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:42:13.178Z",
+    "finishedAt": "2026-11-17T21:42:16.423Z",
+    "log": "logs/SHE-956.log"
+  },
+  "SHE-955": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:42:16.446Z",
+    "finishedAt": "2026-11-17T21:42:19.805Z",
+    "log": "logs/SHE-955.log"
+  },
+  "SHE-954": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:42:19.826Z",
+    "finishedAt": "2026-11-17T21:42:23.031Z",
+    "log": "logs/SHE-954.log"
+  },
+  "SHE-953": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:42:23.054Z",
+    "finishedAt": "2026-11-17T21:42:26.369Z",
+    "log": "logs/SHE-953.log"
+  },
+  "SHE-952": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:42:26.389Z",
+    "finishedAt": "2026-11-17T21:42:29.802Z",
+    "log": "logs/SHE-952.log"
+  },
+  "SHE-951": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:42:29.820Z",
+    "finishedAt": "2026-11-17T21:42:33.050Z",
+    "log": "logs/SHE-951.log"
+  },
+  "SHE-950": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:42:33.070Z",
+    "finishedAt": "2026-11-17T21:42:36.946Z",
+    "log": "logs/SHE-950.log"
+  },
+  "SHE-937": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:42:36.962Z",
+    "finishedAt": "2026-11-17T21:42:41.039Z",
+    "log": "logs/SHE-937.log"
+  },
+  "SHE-936": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:42:41.061Z",
+    "finishedAt": "2026-11-17T21:42:50.571Z",
+    "log": "logs/SHE-936.log"
+  },
+  "SHE-934": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:43:00.450Z",
+    "finishedAt": "2026-11-17T21:43:03.321Z",
+    "log": "logs/SHE-934.log"
+  },
+  "SHE-932": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:43:03.336Z",
+    "finishedAt": "2026-11-17T21:43:06.286Z",
+    "log": "logs/SHE-932.log"
+  },
+  "SHE-930": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:43:06.301Z",
+    "finishedAt": "2026-11-17T21:43:09.149Z",
+    "log": "logs/SHE-930.log"
+  },
+  "SHE-928": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:43:09.166Z",
+    "finishedAt": "2026-11-17T21:43:11.999Z",
+    "log": "logs/SHE-928.log"
+  },
+  "SHE-927": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:43:12.018Z",
+    "finishedAt": "2026-11-17T21:43:14.792Z",
+    "log": "logs/SHE-927.log"
+  },
+  "SHE-925": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:43:14.804Z",
+    "finishedAt": "2026-11-17T21:43:17.782Z",
+    "log": "logs/SHE-925.log"
+  },
+  "SHE-923": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:43:17.816Z",
+    "finishedAt": "2026-11-17T21:43:21.130Z",
+    "log": "logs/SHE-923.log"
+  },
+  "SHE-920": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:43:21.147Z",
+    "finishedAt": "2026-11-17T21:43:24.201Z",
+    "log": "logs/SHE-920.log"
+  },
+  "SHE-919": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:43:24.216Z",
+    "finishedAt": "2026-11-17T21:43:27.263Z",
+    "log": "logs/SHE-919.log"
+  },
+  "SHE-918": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:43:27.273Z",
+    "finishedAt": "2026-11-17T21:43:30.314Z",
+    "log": "logs/SHE-918.log"
+  },
+  "SHE-917": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:43:30.337Z",
+    "finishedAt": "2026-11-17T21:43:33.322Z",
+    "log": "logs/SHE-917.log"
+  },
+  "SHE-916": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:43:33.337Z",
+    "finishedAt": "2026-11-17T21:43:36.372Z",
+    "log": "logs/SHE-916.log"
+  },
+  "SHE-915": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:43:36.381Z",
+    "finishedAt": "2026-11-17T21:43:39.412Z",
+    "log": "logs/SHE-915.log"
+  },
+  "SHE-914": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:43:39.425Z",
+    "finishedAt": "2026-11-17T21:43:42.476Z",
+    "log": "logs/SHE-914.log"
+  },
+  "SHE-913": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:43:42.487Z",
+    "finishedAt": "2026-11-17T21:43:45.574Z",
+    "log": "logs/SHE-913.log"
+  },
+  "SHE-912": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:43:45.589Z",
+    "finishedAt": "2026-11-17T21:43:48.592Z",
+    "log": "logs/SHE-912.log"
+  },
+  "SHE-911": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:43:48.620Z",
+    "finishedAt": "2026-11-17T21:43:52.009Z",
+    "log": "logs/SHE-911.log"
+  },
+  "SHE-910": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:44:03.253Z",
+    "finishedAt": "2026-11-17T21:44:06.314Z",
+    "log": "logs/SHE-910.log"
+  },
+  "SHE-900": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:44:06.325Z",
+    "finishedAt": "2026-11-17T21:44:09.073Z",
+    "log": "logs/SHE-900.log"
+  },
+  "SHE-898": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:44:09.088Z",
+    "finishedAt": "2026-11-17T21:44:11.987Z",
+    "log": "logs/SHE-898.log"
+  },
+  "SHE-896": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:44:12.000Z",
+    "finishedAt": "2026-11-17T21:44:14.718Z",
+    "log": "logs/SHE-896.log"
+  },
+  "SHE-894": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:44:14.744Z",
+    "finishedAt": "2026-11-17T21:44:17.741Z",
+    "log": "logs/SHE-894.log"
+  },
+  "SHE-892": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:44:17.756Z",
+    "finishedAt": "2026-11-17T21:44:21.034Z",
+    "log": "logs/SHE-892.log"
+  },
+  "SHE-890": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:44:21.058Z",
+    "finishedAt": "2026-11-17T21:44:23.832Z",
+    "log": "logs/SHE-890.log"
+  },
+  "SHE-888": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:44:23.854Z",
+    "finishedAt": "2026-11-17T21:44:27.188Z",
+    "log": "logs/SHE-888.log"
+  },
+  "SHE-887": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:44:27.206Z",
+    "finishedAt": "2026-11-17T21:44:29.879Z",
+    "log": "logs/SHE-887.log"
+  },
+  "SHE-885": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:44:29.904Z",
+    "finishedAt": "2026-11-17T21:44:33.109Z",
+    "log": "logs/SHE-885.log"
+  },
+  "SHE-883": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:44:33.123Z",
+    "finishedAt": "2026-11-17T21:44:36.706Z",
+    "log": "logs/SHE-883.log"
+  },
+  "SHE-881": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:44:36.723Z",
+    "finishedAt": "2026-11-17T21:44:39.499Z",
+    "log": "logs/SHE-881.log"
+  },
+  "SHE-879": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:44:39.519Z",
+    "finishedAt": "2026-11-17T21:44:42.486Z",
+    "log": "logs/SHE-879.log"
+  },
+  "SHE-877": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:44:42.497Z",
+    "finishedAt": "2026-11-17T21:44:45.306Z",
+    "log": "logs/SHE-877.log"
+  },
+  "SHE-876": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:44:45.322Z",
+    "finishedAt": "2026-11-17T21:44:48.462Z",
+    "log": "logs/SHE-876.log"
+  },
+  "SHE-875": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:44:48.480Z",
+    "finishedAt": "2026-11-17T21:44:51.562Z",
+    "log": "logs/SHE-875.log"
+  },
+  "SHE-874": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:44:51.583Z",
+    "finishedAt": "2026-11-17T21:44:54.265Z",
+    "log": "logs/SHE-874.log"
+  },
+  "SHE-873": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:45:04.187Z",
+    "finishedAt": "2026-11-17T21:45:07.000Z",
+    "log": "logs/SHE-873.log"
+  },
+  "SHE-872": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:45:07.031Z",
+    "finishedAt": "2026-11-17T21:45:10.202Z",
+    "log": "logs/SHE-872.log"
+  },
+  "SHE-871": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:45:10.223Z",
+    "finishedAt": "2026-11-17T21:45:13.292Z",
+    "log": "logs/SHE-871.log"
+  },
+  "SHE-870": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:45:13.313Z",
+    "finishedAt": "2026-11-17T21:45:16.337Z",
+    "log": "logs/SHE-870.log"
+  },
+  "SHE-869": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:45:16.351Z",
+    "finishedAt": "2026-11-17T21:45:19.889Z",
+    "log": "logs/SHE-869.log"
+  },
+  "SHE-868": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:45:19.896Z",
+    "finishedAt": "2026-11-17T21:45:22.944Z",
+    "log": "logs/SHE-868.log"
+  },
+  "SHE-867": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:45:22.963Z",
+    "finishedAt": "2026-11-17T21:45:26.195Z",
+    "log": "logs/SHE-867.log"
+  },
+  "SHE-865": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:45:26.209Z",
+    "finishedAt": "2026-11-17T21:45:29.467Z",
+    "log": "logs/SHE-865.log"
+  },
+  "SHE-864": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:45:29.482Z",
+    "finishedAt": "2026-11-17T21:45:32.344Z",
+    "log": "logs/SHE-864.log"
+  },
+  "SHE-862": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:45:32.361Z",
+    "finishedAt": "2026-11-17T21:45:35.704Z",
+    "log": "logs/SHE-862.log"
+  },
+  "SHE-859": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:45:35.717Z",
+    "finishedAt": "2026-11-17T21:45:39.072Z",
+    "log": "logs/SHE-859.log"
+  },
+  "SHE-857": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:45:39.087Z",
+    "finishedAt": "2026-11-17T21:45:42.470Z",
+    "log": "logs/SHE-857.log"
+  },
+  "SHE-856": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:45:42.484Z",
+    "finishedAt": "2026-11-17T21:45:45.586Z",
+    "log": "logs/SHE-856.log"
+  },
+  "SHE-854": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:45:45.601Z",
+    "finishedAt": "2026-11-17T21:45:48.424Z",
+    "log": "logs/SHE-854.log"
+  },
+  "SHE-852": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:45:48.438Z",
+    "finishedAt": "2026-11-17T21:45:51.814Z",
+    "log": "logs/SHE-852.log"
+  },
+  "SHE-851": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:45:51.828Z",
+    "finishedAt": "2026-11-17T21:45:55.906Z",
+    "log": "logs/SHE-851.log"
+  },
+  "SHE-849": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:46:08.653Z",
+    "finishedAt": "2026-11-17T21:46:11.839Z",
+    "log": "logs/SHE-849.log"
+  },
+  "SHE-848": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:46:11.855Z",
+    "finishedAt": "2026-11-17T21:46:14.888Z",
+    "log": "logs/SHE-848.log"
+  },
+  "SHE-847": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:46:14.906Z",
+    "finishedAt": "2026-11-17T21:46:18.243Z",
+    "log": "logs/SHE-847.log"
+  },
+  "SHE-844": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:46:18.258Z",
+    "finishedAt": "2026-11-17T21:46:21.250Z",
+    "log": "logs/SHE-844.log"
+  },
+  "SHE-842": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:46:21.269Z",
+    "finishedAt": "2026-11-17T21:46:24.138Z",
+    "log": "logs/SHE-842.log"
+  },
+  "SHE-840": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:46:24.160Z",
+    "finishedAt": "2026-11-17T21:46:27.363Z",
+    "log": "logs/SHE-840.log"
+  },
+  "SHE-837": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:46:27.378Z",
+    "finishedAt": "2026-11-17T21:46:30.786Z",
+    "log": "logs/SHE-837.log"
+  },
+  "SHE-834": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:46:30.799Z",
+    "finishedAt": "2026-11-17T21:46:33.846Z",
+    "log": "logs/SHE-834.log"
+  },
+  "SHE-829": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:46:33.865Z",
+    "finishedAt": "2026-11-17T21:46:37.139Z",
+    "log": "logs/SHE-829.log"
+  },
+  "SHE-828": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:46:37.152Z",
+    "finishedAt": "2026-11-17T21:46:40.450Z",
+    "log": "logs/SHE-828.log"
+  },
+  "SHE-827": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:46:40.471Z",
+    "finishedAt": "2026-11-17T21:46:44.135Z",
+    "log": "logs/SHE-827.log"
+  },
+  "SHE-826": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:46:44.147Z",
+    "finishedAt": "2026-11-17T21:46:47.145Z",
+    "log": "logs/SHE-826.log"
+  },
+  "SHE-825": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:46:47.164Z",
+    "finishedAt": "2026-11-17T21:46:50.331Z",
+    "log": "logs/SHE-825.log"
+  },
+  "SHE-824": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:46:50.346Z",
+    "finishedAt": "2026-11-17T21:46:53.352Z",
+    "log": "logs/SHE-824.log"
+  },
+  "SHE-823": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:46:53.373Z",
+    "finishedAt": "2026-11-17T21:46:56.584Z",
+    "log": "logs/SHE-823.log"
+  },
+  "SHE-822": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:47:12.299Z",
+    "finishedAt": "2026-11-17T21:47:15.420Z",
+    "log": "logs/SHE-822.log"
+  },
+  "SHE-821": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:47:15.438Z",
+    "finishedAt": "2026-11-17T21:47:18.155Z",
+    "log": "logs/SHE-821.log"
+  },
+  "SHE-820": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:47:18.170Z",
+    "finishedAt": "2026-11-17T21:47:21.336Z",
+    "log": "logs/SHE-820.log"
+  },
+  "SHE-819": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:47:21.355Z",
+    "finishedAt": "2026-11-17T21:47:24.408Z",
+    "log": "logs/SHE-819.log"
+  },
+  "SHE-818": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:47:24.431Z",
+    "finishedAt": "2026-11-17T21:47:27.557Z",
+    "log": "logs/SHE-818.log"
+  },
+  "SHE-817": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:47:27.571Z",
+    "finishedAt": "2026-11-17T21:47:30.647Z",
+    "log": "logs/SHE-817.log"
+  },
+  "SHE-816": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:47:30.661Z",
+    "finishedAt": "2026-11-17T21:47:34.411Z",
+    "log": "logs/SHE-816.log"
+  },
+  "SHE-815": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:47:34.438Z",
+    "finishedAt": "2026-11-17T21:47:38.046Z",
+    "log": "logs/SHE-815.log"
+  },
+  "SHE-814": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:47:38.062Z",
+    "finishedAt": "2026-11-17T21:47:41.623Z",
+    "log": "logs/SHE-814.log"
+  },
+  "SHE-813": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:47:41.639Z",
+    "finishedAt": "2026-11-17T21:47:45.324Z",
+    "log": "logs/SHE-813.log"
+  },
+  "SHE-812": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:47:45.348Z",
+    "finishedAt": "2026-11-17T21:47:48.673Z",
+    "log": "logs/SHE-812.log"
+  },
+  "SHE-811": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:47:48.687Z",
+    "finishedAt": "2026-11-17T21:47:52.123Z",
+    "log": "logs/SHE-811.log"
+  },
+  "SHE-804": {
+    "status": "failed",
+    "sessionId": "e3d1a182-4bc1-4b21-8bd7-8077d5bc7948",
+    "attempt": 1,
+    "startedAt": "2026-11-17T21:47:52.151Z",
+    "finishedAt": "2026-11-17T21:47:55.342Z",
+    "log": "logs/SHE-804.log"
+  },
+  "SHE-992": {
+    "status": "pr_created",
+    "sessionId": "502829fc-2d12-4320-898a-7c8c783b9bae",
+    "attempt": 2,
+    "startedAt": "2026-11-17T23:51:58.089Z",
+    "finishedAt": "2026-11-17T23:54:48.875Z",
+    "log": "logs/SHE-992.log",
+    "exitCode": 0,
+    "pullRequestUrl": "https://github.com/adnanwahab/happybearlandia/pull/556",
+    "importedExistingPullRequest": true
+  },
+  "SHE-1033": {
+    "status": "pr_created",
+    "sessionId": "0caebcf5-c886-4bf2-82a5-2fb35bf7be19",
+    "attempt": 1,
+    "startedAt": "2026-11-18T17:19:51.204Z",
+    "finishedAt": "2026-11-18T17:23:30.687Z",
+    "log": "logs/SHE-1033.log",
+    "exitCode": 0,
+    "pullRequestUrl": "https://github.com/adnanwahab/happybearlandia/pull/559",
+    "importedExistingPullRequest": true
   }
 }

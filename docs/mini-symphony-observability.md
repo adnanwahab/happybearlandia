@@ -92,3 +92,53 @@ Earlier state.json task totals are shown only as **legacy history**. They cannot
 establish how long an old autonomous session lasted. Start collecting now, compare
 longest continuous duration, coding utilization, PR output and failure reasons
 across sessions, and use those observations to choose the next reliability fix.
+
+## Rolling flight history
+
+The runner also writes detailed, redacted records to
+`telemetry/flight-recorder/<session>-<UTC-hour>-<segment>.jsonl`. Segments rotate
+at the hour boundary or 1 MiB. The recorder expires complete hourly segments
+once their final hour is outside the rolling 24-hour window; API reads filter
+events to the exact window. This can retain an older event for less than one
+hour in a segment on disk, but it is never returned after its 24-hour expiry.
+Retention only unlinks recorder `.jsonl` segments. It does not touch session
+summaries, task state, private logs, worktrees, Git history, PRs, or recovery
+metadata. Sequence numbers resume from retained segments if a process restarts
+with the same session ID; normal starts continue to receive a new session ID.
+
+`GET /api/mini-symphony/history?project=happybearlandia&limit=100` returns
+timestamped events in stable event order. An empty `events` array is not proof
+of a quiet or fully observed day: `coverage.complete` is false when there are
+no recorder observations. Follow `pagination.nextCursor` with
+`&cursor=<value>` for the next page. The response includes the exact 24-hour
+window, `hasMore`, `truncated`, and a separate coverage proof. `storageComplete`
+means all retained segments were readable. `windowComplete` means timestamped
+observations cover the full window without gaps greater than 60 seconds and the
+latest observation is fresh within that same bound. `complete` requires both;
+the response includes `coveredFrom`, `coveredTo`, observation count, largest
+gap, and reason codes such as `no_flight_events`,
+`recording_started_after_window_start`, `observation_gap`, `stale_heartbeat`,
+`sequence_gap`, and `storage_incomplete`. `pagination.truncated` indicates
+missing/corrupt storage evidence; partial wall-clock coverage is reported in the
+coverage fields separately. Limits are 1–200 events per page. The endpoint is
+local-only, GET-only and read-only, like the existing dashboard APIs.
+
+Each event includes `sessionId`, `taskId`, `seq`, `phase`, `action`, `status`,
+`durationMs`, `error`, and `artifactReferences`, plus UTC timestamp and schema
+version. Coordinator lifecycle events, queue decisions, Git/GitHub command
+categories and exit codes, Codex JSON event types/tool categories, detected test
+commands, retries, publication outcomes, and operator interventions are
+recorded. Command arguments, prompts, structured tool inputs, output text, raw
+Codex transcripts, credentials and secret environment variables are excluded.
+Free-form errors are replaced by a redacted marker; the private task log remains
+the place to inspect detailed diagnostics. The dashboard links directly to this
+JSON endpoint. Existing session metrics and curated text-log downloads are
+unchanged. The recorder provides no historical backfill: a new install remains
+incomplete until it has accumulated 24 hours of continuous observations. It
+also cannot prove activity outside the instrumented coordinator; it records
+what that runner observes, not unrelated operator or machine activity.
+
+
+## Transformer activity report
+
+Copy `http://localhost:3000/mini-symphony/activity?project=happybearlandia` into a local transformer to provide a current, machine-readable view of queue eligibility, exclusion reasons, recent publication/worker failures, and the latest bounded session events. The dashboard's “Open transformer activity JSON” link follows the selected project. The endpoint is GET-only and accepts local same-origin requests; it is not a public or remote API. It excludes raw Codex transcripts, issue descriptions, prompts and filesystem paths. Failure reasons are redacted and length-limited. Queue rows are capped at 1,200, recent failures at 100, and session events to the latest 80 for each of the latest 10 sessions. The report is diagnostic evidence: it suggests causes but does not mutate the queue, assign labels, retry tasks, or approve merges/releases.

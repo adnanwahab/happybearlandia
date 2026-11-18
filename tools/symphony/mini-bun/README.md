@@ -259,6 +259,13 @@ Ignored generated dependencies are removed with the worktree. It does not delete
 closed-but-unmerged PR workspaces. Existing processes must restart to load these
 changes; installing an updated bundle never interrupts their active work.
 
+Before acquiring its lock or changing task state, the coordinator checks that
+the source repository can fetch the configured base. If Git reports a shared
+metadata permission error, run the coordinator from the normal trusted host
+Terminal rather than a restricted sandbox. A failed fetch stops before task
+attempts, publication recovery, or queue mutation. Disk capacity is not a
+preflight gate; low space can still make worktree creation or publication fail.
+
 ### Canonical source and reproducible exports (November 17)
 
 HappyBearLandia is the canonical version-controlled Mini Symphony source for both

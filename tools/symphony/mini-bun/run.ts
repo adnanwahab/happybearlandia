@@ -15,6 +15,7 @@ import { refreshRunningProject } from './refresh';
 import { runnable, queueSummary, waitingExplanation } from './queue';
 import { createTaskWorkspace, resolveTaskWorkspace } from './workspace';
 import { readProject, githubIdentity, validateProjectTasks, projectBinding, validateBinding, workerEnvironment } from './project';
+import { ensureCoordinatorReady } from './preflight';
 
 type Task = { id: string; prompt: string; enabled?: boolean; retry?: boolean; linearStatus?: string; linearStatusType?: string; url?: string; holdReason?: string | null };
 type Entry = { status: 'running' | 'needs_review' | 'failed' | 'interrupted' | 'publishing' | 'pr_created' | 'publish_failed' | 'no_changes'; attempt: number; startedAt: string; finishedAt?: string; exitCode?: number | null; log?: string; pullRequestUrl?: string; publishError?: string; sessionId?: string };
@@ -79,8 +80,23 @@ async function save(state: Record<string, Entry>) {
 }
 async function logLine(file: string, line: string) { await appendFile(file, `[${new Date().toISOString()}] ${line}\n`); }
 function command(bin: string, args: string[], cwd: string) {
-  const result = Bun.spawnSync([bin, ...args], { cwd, stdout: 'pipe', stderr: 'pipe' });
+  const started = performance.now();
+  const operation = commandOperation(bin, args);
+  let result;
+  try { result = Bun.spawnSync([bin, ...args], { cwd, stdout: 'pipe', stderr: 'pipe' }); }
+  catch (error) {
+    void telemetry?.flight.record({phase:bin==='git'?'git':bin==='gh'?'publishing':'command',action:operation,status:'failed',durationMs:performance.now()-started,error:`${operation} unavailable`,details:{operation,reasonCode:'spawn_failed'}});
+    throw error;
+  }
+  void telemetry?.flight.record({phase:bin==='git'?'git':bin==='gh'?'publishing':'command',action:operation,status:result.exitCode===0?'completed':'failed',durationMs:performance.now()-started,error:result.exitCode===0?null:`${operation} exited ${result.exitCode ?? 'without an exit code'}`,details:{operation,exitCode:result.exitCode}});
   return { code: result.exitCode, stdout: new TextDecoder().decode(result.stdout), stderr: new TextDecoder().decode(result.stderr) };
+}
+function commandOperation(bin:string,args:string[]) {
+  const a=args.filter(v=>!v.startsWith('-'));
+  const known=bin==='git'?['worktree','checkout','switch','branch','status','add','commit','push','fetch','pull','rev-parse','remote','log','diff','reset','clean','merge','rebase','tag']:bin==='gh'?['pr','run','api','repo']:[];
+  const operation=a.find(v=>known.includes(v))??'other';
+  const index=a.indexOf(operation), sub=operation==='pr'||operation==='worktree'?a[index+1]:null;
+  return `${bin}.${operation}${sub&&/^[a-z-]+$/.test(sub)?'.'+sub:''}`;
 }
 async function publishTask(task: Task, workspace: string, log: string) {
   telemetry?.activity(task.id, 'publishing');
@@ -114,6 +130,14 @@ if (argv.includes('--check')) {
   const snapshot = existsSync(statePath) ? JSON.parse(await readFile(statePath, 'utf8')) : {};
   console.log(JSON.stringify({ project: project?.name ?? null, repository: repo, githubRepository: project?.githubRepository ?? null, linearProjectId: project?.linearProjectId ?? null, base: prBase, dataDirectory: root, workspaceDirectory: workspaces, concurrency, autoDebug, queue: queueSummary(tasks, snapshot) }, null, 2));
   process.exit(0);
+}
+// Check shared Git metadata permissions before creating the runner lock,
+// rewriting state, retrying publication, or claiming any task.
+try {
+  ensureCoordinatorReady({ repo, base: prBase });
+} catch (error) {
+  console.error(String(error));
+  process.exit(1);
 }
 await mkdir(workspaces, { recursive: true }); await mkdir(logs, { recursive: true });
 async function acquireLock() {
@@ -206,7 +230,7 @@ try {
   for (const task of pending.filter(t => t.enabled === true && !['completed', 'canceled', 'duplicate'].includes(t.linearStatusType ?? '') && ['needs_review', 'publish_failed', 'publishing'].includes(state[t.id]?.status ?? '') && (existsSync(path.join(workspaces,t.id))||existsSync(path.join(legacyWorkspaces,t.id))))) {
     if(stopping)break;
     const log = path.join(logs, `${task.id}.log`);
-    try { const workspace=taskWorkspace(task.id);console.log(`[${task.id}] retrying PR publication`); await publishTask(task, workspace, log); }
+    try { const workspace=taskWorkspace(task.id);console.log(`[${task.id}] retrying PR publication`);await telemetry?.event('retry_started','Retrying publication reconciliation for prior task output.',{attempt:state[task.id]?.attempt??1},task.id); await publishTask(task, workspace, log); }
     catch (error) {
       const noChanges = String(error).includes('produced no changes to publish');
       state[task.id] = { ...state[task.id], status: noChanges ? 'no_changes' : 'publish_failed', publishError: String(error), finishedAt: new Date().toISOString() };
@@ -250,13 +274,33 @@ async function runTask(task: Task) {
       await logLine(log,'AUTO-DEBUG: one port-conflict repair pass; original transcript/result preserved.');
       await telemetry?.event('auto_debug_started','Port conflict detected; starting one bounded repair and validation pass.',{pass:1},task.id);
     }
-    const bin = process.env.CODEX_BIN ?? 'codex', args = ['--ask-for-approval', 'never', 'exec', '--sandbox', 'workspace-write', '--output-last-message', resultFile, pass === 0 ? task.prompt : autoDebugPrompt(task.prompt, evidence)];
+    const bin = process.env.CODEX_BIN ?? 'codex', args = ['--ask-for-approval', 'never', 'exec', '--json', '--sandbox', 'workspace-write', '--output-last-message', resultFile, pass === 0 ? task.prompt : autoDebugPrompt(task.prompt, evidence)];
     await logLine(log, `Launching Codex CLI: ${bin} exec --sandbox workspace-write`);
     await logLine(log, `Prompt: ${task.prompt.split('\n')[0]}`);
     console.log(`[${task.id}] launching Codex; output -> ${path.relative(root, log)}`);
     if (stopping) { state[task.id]={...state[task.id],status:'interrupted',finishedAt:new Date().toISOString()};await save(state);return; }
     const child = spawn(bin, args, { cwd: workspace, detached:process.platform!=='win32', stdio: ['ignore', 'pipe', 'pipe'], ...(project ? { env: workerEnvironment() } : {}) }); children.add(child);
     let outputQueue = Promise.resolve();
+    let structuredBuffer='';
+    const observeStructuredEvents=(chunk:Buffer)=>{
+      structuredBuffer=(structuredBuffer+chunk.toString('utf8')).slice(-65536);
+      const lines=structuredBuffer.split(/\r?\n/);structuredBuffer=lines.pop()??'';
+      for(const line of lines){try{
+        const event=JSON.parse(line),item=event.item&&typeof event.item==='object'?event.item:{};
+        const knownEvents=['thread.started','turn.started','turn.completed','turn.failed','item.started','item.updated','item.completed','item.failed','error','token_count'];
+        const rawEventType=typeof event.type==='string'?event.type:'unknown';
+        const eventType=knownEvents.includes(rawEventType)?rawEventType:'other';
+        const knownItemTypes=['command_execution','mcp_tool_call','file_change','web_search','tool_call','reasoning','agent_message','image_view'];
+        const itemType=knownItemTypes.includes(item.type)?item.type:'other';
+        const tool=['command_execution','mcp_tool_call','file_change','web_search','tool_call'].includes(itemType)?itemType:'other';
+        const isTest=typeof item.command==='string'&&/\b(test|playwright|vitest|jest|pytest|cargo test|bun test|npm test)\b/i.test(item.command);
+        const status=Number.isInteger(item.exit_code)?item.exit_code===0?'completed':'failed':/failed|error/.test(eventType)||item.status==='failed'?'failed':/completed|finished/.test(eventType)?'completed':/started/.test(eventType)?'started':'observed';
+        void telemetry?.flight.record({taskId:task.id,phase:isTest?'test':'codex',action:isTest?'test.command':`codex.${eventType}`,status,durationMs:Number.isFinite(item.duration_ms)?item.duration_ms:null,error:status==='failed'?(isTest?'test command failed':'Codex structured event reported failure'):null,details:{eventType,itemType,tool:isTest?'test':tool,exitCode:Number.isInteger(item.exit_code)?item.exit_code:undefined}});
+      }catch{
+        void telemetry?.flight.record({taskId:task.id,phase:'codex',action:'codex.structured_event_unparsed',status:'failed',error:'structured event parse failed',details:{reasonCode:'invalid_json'}});
+      }}
+    };
+    child.stdout?.on('data',observeStructuredEvents);
     const output = (chunk: Buffer) => {
       const line = chunk.toString();
       scanTail=(scanTail+line).slice(-16384);
@@ -272,6 +316,7 @@ async function runTask(task: Task) {
     child.stdout?.on('data', reportOutput); child.stderr?.on('data', reportOutput);
     const timer = setTimeout(() => { timedOut = true; void telemetry?.event('task_timeout', 'Task exceeded its Codex timeout; requesting termination.', {timeoutMs}, task.id); terminateChild(child); }, Math.max(1, deadline-Date.now()));
     code = await new Promise(resolve => { child.once('close', resolve); child.once('error', error => { spawnError=error.message; resolve(null); }); });
+    if(structuredBuffer.trim())observeStructuredEvents(Buffer.from('\n'));
     clearTimeout(timer); children.delete(child);
     await outputQueue;
     if(pass) {
@@ -326,6 +371,7 @@ async function worker(slot: number) {
     state[task.id] = { ...prior, status: 'running', sessionId:telemetry?.sessionId, attempt: (prior?.attempt ?? 0) + 1, startedAt: new Date().toISOString(), finishedAt: undefined };
     telemetry?.activity(task.id, 'working');
     await telemetry?.event('task_started', 'Preparing the isolated worktree and starting Codex.', {attempt:state[task.id].attempt}, task.id);
+    if(state[task.id].attempt>1)await telemetry?.event('retry_started','Starting a subsequent task attempt after an earlier recorded attempt.',{attempt:state[task.id].attempt},task.id);
     try { await runTask(task); }
     finally {
       const result=state[task.id];

@@ -10,9 +10,11 @@ import { withUniverseNavigation } from './world/universe/html-navigation.js';
 import {createCausalityHandler} from './world/causality/api.js';
 import {createReleaseHealthHandler,initializeReleaseStorage} from './ops/release-health.js';
 import { createPatchVotingHandler } from './ops/patch-voting/api.js';
+import { createMiniSymphonyHandler } from './ops/mini-symphony/api.js';
 const releaseStorage=initializeReleaseStorage();
 const handleReleaseHealth=createReleaseHealthHandler(releaseStorage);
 const handlePatchVoting = createPatchVotingHandler();
+const handleMiniSymphony = createMiniSymphonyHandler();
 const handleCausality=createCausalityHandler({dbPath:releaseStorage.worldDbPath});
 import {createActNormalService} from './world/party/act-normal-server.js';
 const actNormalService=createActNormalService();
@@ -48,6 +50,7 @@ import { handlePlanParameterPatch } from "./world/plan-parameter-api.js";
 import { createServerCivicApiHandler } from "./world/server-civic-api.js";
 import { createDecisionExperimentsHandler } from "./world/decision/api.js";
 import { createWorldEditApiHandler } from "./world/ai/provider-api.js";
+import { createSeinfeldScriptHandler } from "./world/ai/seinfeld-script-api.js";
 import { createOptimizationApiHandler } from "./world/decision/optimization-api.js";
 
 import { createBusinessCompilerHandler } from "./world/models/business-v1/compiler-api.js";
@@ -78,6 +81,7 @@ async function serveGameBundle() {
 const handleServerCivicApi = createServerCivicApiHandler();
 const handleDecisionExperiments = createDecisionExperimentsHandler();
 const handleWorldEdits = createWorldEditApiHandler();
+const handleSeinfeldScript = createSeinfeldScriptHandler();
 const handleOptimizations = createOptimizationApiHandler();
 
 function handleConfig() {
@@ -441,6 +445,10 @@ const server = serve({
     const capabilityResponse=localCapabilities.handle(request);if(capabilityResponse)return capabilityResponse;
     const checkpointResponse=await handleCheckpoints(request);if(checkpointResponse)return checkpointResponse;
     const workflowResponse=await handleProductWorkflows(request);if(workflowResponse)return workflowResponse;
+    if (pathname === '/api/mini-symphony' || pathname === '/api/mini-symphony/log' || pathname === '/api/mini-symphony/diagnostic' || pathname === '/api/mini-symphony/history' || pathname === '/mini-symphony/activity') return handleMiniSymphony(request, {localAddress: peer});
+    if (pathname === '/mini-symphony' || pathname === '/mini-symphony/' || pathname === '/mini-symphony/activity') return serveFile('./tools/mini-symphony-dashboard/index.html');
+    if (pathname === '/mini-symphony/dashboard.js') return serveFile('./tools/mini-symphony-dashboard/dashboard.js');
+    if (pathname === '/mini-symphony/style.css') return serveFile('./tools/mini-symphony-dashboard/style.css');
     if (pathname === "/api/health" || pathname === "/api/ready") return handleReleaseHealth(request);
     if (pathname === '/vote-on-patch' || pathname === '/vote-on-patch/') return serveFile('./world/patch-voting.html');
     if (pathname === '/api/patch-votes' || pathname.startsWith('/api/patch-votes/')) return handlePatchVoting(request);
@@ -532,6 +540,7 @@ const server = serve({
     if (pathname === "/api/world-questions") return handleOpenQuestions(request);
     if (under(pathname, "/api/decision-experiments")) return handleDecisionExperiments(request);
     if (under(pathname, "/api/world-edits")) return handleWorldEdits(request);
+    if (under(pathname, "/api/ai-seinfeld")) return handleSeinfeldScript(request, { clientAddress: server.requestIP(request)?.address });
     if (under(pathname, "/api/decision-optimizations")) return handleOptimizations(request);
     if (under(pathname, "/api/city-experiments") || under(pathname, "/api/experiments") || under(pathname, "/api/runs")) {
       return handleServerCivicApi(request);

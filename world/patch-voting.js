@@ -2,7 +2,21 @@ const ballot = document.querySelector('#ballot');
 const status = document.querySelector('#status');
 const suggestionStatus = document.querySelector('#suggestion-status');
 const suggestionForm = document.querySelector('#suggestion-form');
+const backLink = document.querySelector('.back');
 let busy = false;
+function safeReturnTo(raw) {
+  if (!raw) return null;
+  try {
+    const url = new URL(raw, window.location.origin);
+    if (url.origin !== window.location.origin) return null;
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return null;
+  }
+}
+const returnTo = safeReturnTo(new URL(window.location.href).searchParams.get('returnTo'));
+if (returnTo && backLink) backLink.href = returnTo;
+
 async function api(path, data) {
   const options = data === undefined ? {} : {
     method: 'POST',

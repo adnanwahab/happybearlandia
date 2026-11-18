@@ -3,9 +3,28 @@ import { open, readdir, lstat } from 'node:fs/promises';
 import { summarizeSession } from '../../tools/symphony/mini-bun/session-metrics.js';
 import { publicTelemetryEvent, redactTelemetry, formatTelemetryLine } from '../../tools/symphony/mini-bun/telemetry-format.js';
 import { queueSummary } from '../../tools/symphony/mini-bun/queue.ts';
+import { readFlightHistory } from '../../tools/symphony/mini-bun/flight-recorder.js';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_BYTES=16*1024*1024;
 const headers={'cache-control':'no-store','x-content-type-options':'nosniff'};
+const shortText=(value,max=240)=>redactTelemetry(value).slice(0,max);
+function diagnoseQueue(tasks,state){
+ const terminal=new Set(['completed','canceled','duplicate']);
+ const rows=tasks.slice(0,1200).map(task=>{
+  const entry=state[task.id],deps=Array.isArray(task.blockedBy)?task.blockedBy.slice(0,20).map(String):[];
+  const missing=deps.filter(id=>!['pr_created','no_changes'].includes(state[id]?.status));
+  let reason=null;
+  if(task.enabled!==true)reason=task.disabledReason?`disabled:${shortText(task.disabledReason)}`:task.holdReason?`held:${shortText(task.holdReason)}`:'disabled:operator-or-import-default';
+  else if(terminal.has(task.linearStatusType??''))reason=`terminal:${task.linearStatusType}`;
+  else if(entry)reason=`prior-result:${entry.status}`;
+  else if(missing.length)reason=`dependencies-pending:${missing.join(',')}`;
+  else reason='eligible';
+  const title=shortText(String(task.prompt??task.title??'').split('\n')[0].replace(/^Linear issue [^:]+:\s*/,''),180);
+  return {id:String(task.id).slice(0,64),title,enabled:task.enabled===true,status:shortText(task.linearStatus??task.linearStatusType??'unknown',48),state:entry?shortText(entry.status,48):null,reason,blockedBy:deps,missingDependencies:missing.slice(0,20),retry:task.retry===true,url:/^https:\/\/linear\.app\//.test(task.url??'')?task.url:null};
+ });
+ const counts={};for(const row of rows)counts[row.reason]=(counts[row.reason]??0)+1;
+ return {schemaVersion:1,total:tasks.length,truncated:tasks.length>rows.length,counts,items:rows};
+}
 async function boundedText(file,limit=MAX_BYTES) {
   const info=await lstat(file);if(!info.isFile()||info.isSymbolicLink()||info.size>limit)throw Error('Telemetry source exceeds the read limit or is not a regular file');
   const handle=await open(file,'r');
@@ -26,11 +45,13 @@ async function sessionEvents(root,id) {
 export function createMiniSymphonyHandler({sources,now=()=>Date.now(),cacheMs=3000}={}) {
   let cache=null,cacheAt=0;
   async function projectSnapshot(source) {
-    const result={id:source.id,name:redactTelemetry(source.name),repository:source.repository??null,queue:{runnable:0,disabled:0,terminal:0,priorAttempts:0,running:0},legacy:{tasks:0,prCreated:0,noChanges:0,failed:0},sessions:[],currentTask:null};
+    const result={id:source.id,name:redactTelemetry(source.name),repository:source.repository??null,queue:{runnable:0,disabled:0,terminal:0,priorAttempts:0,running:0},legacy:{tasks:0,prCreated:0,noChanges:0,failed:0},diagnostic:{schemaVersion:1,total:0,truncated:false,counts:{},items:[]},recentFailures:[],sessions:[],currentTask:null};
     try {
       const tasks=await optionalJSON(path.join(source.root,'tasks.json'),[]),state=await optionalJSON(path.join(source.root,'state.json'),{});
       if(!Array.isArray(tasks)||!state||typeof state!=='object'||Array.isArray(state))throw Error('Invalid local task/state format');
       result.queue=queueSummary(tasks,state);
+      result.diagnostic=diagnoseQueue(tasks,state);
+      result.recentFailures=Object.entries(state).filter(([,v])=>['failed','publish_failed','interrupted'].includes(v.status)).slice(-100).map(([id,v])=>({id:shortText(id,64),status:shortText(v.status,48),at:v.finishedAt??null,attempt:Number.isInteger(v.attempt)?v.attempt:null,reason:shortText(v.publishError??v.reason??v.error??'No structured failure reason was retained.',500)}));
       result.legacy={tasks:Object.keys(state).length,prCreated:Object.values(state).filter(s=>s.status==='pr_created').length,noChanges:Object.values(state).filter(s=>s.status==='no_changes').length,failed:Object.values(state).filter(s=>['failed','publish_failed','interrupted'].includes(s.status)).length};
       const current=Object.entries(state).find(([,s])=>['running','publishing'].includes(s.status));
       if(current)result.currentTask={id:redactTelemetry(current[0]),status:current[1].status,startedAt:current[1].startedAt??null,sessionId:UUID.test(current[1].sessionId??'')?current[1].sessionId:null};
@@ -55,6 +76,12 @@ export function createMiniSymphonyHandler({sources,now=()=>Date.now(),cacheMs=30
     if(!local||!host||!sameOrigin)return Response.json({error:'Mini Symphony operator data is available only from this machine.'},{status:403,headers});
     if(request.method!=='GET')return Response.json({error:'Read-only endpoint.'},{status:405,headers:{...headers,allow:'GET'}});
     let configured;try{configured=sources??await loadMiniSymphonySources();}catch{return Response.json({error:'Mini Symphony source configuration is unavailable.'},{status:503,headers});}
+    if(url.pathname==='/api/mini-symphony/diagnostic'||url.pathname==='/mini-symphony/activity') {
+      const source=configured.find(p=>p.id===url.searchParams.get('project'))??configured[0];
+      if(!source)return Response.json({error:'Unknown project.'},{status:400,headers});
+      const snapshot=await projectSnapshot(source);
+      return Response.json({schemaVersion:1,generatedAt:new Date(now()).toISOString(),project:{id:snapshot.id,name:snapshot.name,repository:snapshot.repository},queue:snapshot.queue,diagnostic:snapshot.diagnostic,recentFailures:snapshot.recentFailures,sessions:snapshot.sessions.map(s=>({id:s.id,metrics:s.metrics,events:s.events}))},{headers});
+    }
     if(url.pathname==='/api/mini-symphony/log') {
       const source=configured.find(p=>p.id===url.searchParams.get('project')),id=url.searchParams.get('session');
       if(!source||!UUID.test(id??''))return Response.json({error:'Unknown project or invalid session.'},{status:400,headers});
@@ -63,6 +90,15 @@ export function createMiniSymphonyHandler({sources,now=()=>Date.now(),cacheMs=30
         const text='Mini Symphony curated session log. Raw Codex prompts/transcripts are not included.\n'+events.filter(e=>e&&typeof e==='object').map(e=>formatTelemetryLine(publicTelemetryEvent(e))).join('');
         return new Response(text,{headers:{...headers,'content-type':'text/plain; charset=utf-8','content-disposition':`attachment; filename="mini-symphony-${source.id}-${id}.log"`}});
       }catch{return Response.json({error:'Session log unavailable.'},{status:404,headers});}
+    }
+    if(url.pathname==='/api/mini-symphony/history') {
+      const source=configured.find(p=>p.id===url.searchParams.get('project'))??configured[0];
+      if(!source)return Response.json({error:'Unknown project.'},{status:400,headers});
+      const rawLimit=url.searchParams.get('limit'),limit=rawLimit===null?100:Number(rawLimit);
+      const cursor=url.searchParams.get('cursor');
+      if(!Number.isInteger(limit)||limit<1||limit>200||cursor!==null&&cursor.length>512)return Response.json({error:'Invalid pagination parameters.'},{status:400,headers});
+      try{return Response.json(await readFlightHistory(source.root,{now:now(),limit,cursor}),{headers});}
+      catch(error){return Response.json({error:error?.message==='Invalid pagination cursor'?'Invalid pagination cursor.':'Flight history is unavailable or unreadable.'},{status:error?.message==='Invalid pagination cursor'?400:503,headers});}
     }
     if(url.pathname!=='/api/mini-symphony')return Response.json({error:'Not found.'},{status:404,headers});
     if(!cache||now()-cacheAt>=cacheMs){cache={targetHours:25,projects:await Promise.all(configured.map(projectSnapshot))};cacheAt=now();}
