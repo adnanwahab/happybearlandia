@@ -2,8 +2,9 @@
 
 ## Helios 100-law impact dashboards — November 28, 2026
 
-Status: **implemented and locally verified on `codex/helios-law-impact-dashboard`;
-browser CI and human review pending**. See [the review record](reviews/HELIOS-LAW-DASHBOARD.md).
+Status: **implemented and locally verified on `codex/helios-law-impact-dashboard`**.
+[PR #572](https://github.com/adnanwahab/happybearlandia/pull/572) tracks CI evidence
+and human review. See [the review record](reviews/HELIOS-LAW-DASHBOARD.md).
 
 The homepage and experience directory open `/world/helios-laws/`. All 100 exact
 Helios proposals have independent dashboards, explicit measure directions,
