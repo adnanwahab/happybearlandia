@@ -5,6 +5,11 @@ Status: integrated and locally verified. [PR #572](https://github.com/adnanwahab
 tracks current CI results and human review. No merge or production deployment
 is included.
 
+GitHub subsequently recorded PR #572 as merged. Follow-up
+[PR #573](https://github.com/adnanwahab/happybearlandia/pull/573) carries the
+browser-harness correction and native homepage-transition integration. The
+assistant did not initiate the merge or production deployment.
+
 ## Request and delivered slice
 
 Create a HappyBearLandia page for the 100 Helios proposals, with a dashboard for
@@ -128,6 +133,15 @@ The first CI attempt passed all 45 contract tests but exposed a test-harness
 module-loading issue before the browser suite started. The config and fixture
 reads now follow the repository's root-invoked CommonJS-compatible conventions;
 Playwright test discovery verifies all ten journeys load.
+
+The next exact-head run passed nine of ten browser journeys, including the real
+worker, exports, share/reopen, mobile and error recovery. The homepage entry
+itself worked, but its strict page-exception check exposed a native transition
+rejection: the homepage opts in before navigation and the new destination did
+not. The Helios page now includes the existing portal stylesheet/script and
+early opt-in, preserving reduced-motion and cancellation handling without
+filtering or suppressing the regression assertion. The follow-up CI verifies
+the complete journey again.
 
 ## Remaining work and practical limits
 
