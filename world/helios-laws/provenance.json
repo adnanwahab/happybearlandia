@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "hbl-helios-catalog-source.v1",
+  "repository": "adnanwahab/HeliosHTML",
+  "commit": "b167115258743d75dd7065afbb91b05ef517fab1",
+  "path": "data/catalog.json",
+  "sourceUrl": "https://github.com/adnanwahab/HeliosHTML/blob/b167115258743d75dd7065afbb91b05ef517fab1/data/catalog.json",
+  "retrievedAt": "2026-11-28",
+  "sha256": "e05959b25f54fa0b0e690cc3a20bd6ea85d81c8a8d9046916b60cc9f90cc00c9",
+  "catalogSchema": "helios-global-agreements/v1",
+  "catalogVersion": 1,
+  "lawCount": 100,
+  "license": "CC0-1.0 (policy text)",
+  "licenseSourceUrl": "https://github.com/adnanwahab/HeliosHTML/blob/b167115258743d75dd7065afbb91b05ef517fab1/docs/launch/license-audit.md",
+  "selection": "The goals array only: HGA-001 through HGA-100. Moonshots are excluded.",
+  "status": "Pinned bundled editorial catalog, not live shared database revisions."
+}

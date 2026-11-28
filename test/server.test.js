@@ -101,7 +101,7 @@ test('the production server keeps merged feature routes and simulation admission
     const preview = await fetch(origin + '/api/github/pulls/1/previews', { method: 'POST' });
     expect(preview.status).toBe(503);
     expect((await preview.json()).error).toContain('Preview creation is disabled');
-    for (const path of ['/github', '/github/pulls/1', '/github/previews/' + 'a'.repeat(32), '/tools/operations-observatory/', '/world/bar', '/world/bars']) {
+    for (const path of ['/github', '/github/pulls/1', '/github/previews/' + 'a'.repeat(32), '/tools/operations-observatory/', '/world/bar', '/world/bars', '/helios-laws', '/world/helios-laws', '/world/helios-laws/', '/world/helios-laws/index.html']) {
       const response = await fetch(origin + path);
       expect(response.status).toBe(200);
       expect(response.headers.get('content-type')).toContain('text/html');
@@ -112,6 +112,15 @@ test('the production server keeps merged feature routes and simulation admission
       expect(response.headers.get('content-type')).toContain('javascript');
     }
     expect((await fetch(origin + '/shared/media/private.js')).status).toBe(404);
+
+    const heliosCatalog = await fetch(origin + '/world/helios-laws/catalog.json');
+    expect(heliosCatalog.status).toBe(200);
+    expect((await heliosCatalog.json()).goals).toHaveLength(100);
+    for (const path of ['app.js', 'model.js', 'recipe.js', 'definitions.js']) {
+      const module = await fetch(origin + '/world/helios-laws/' + path);
+      expect(module.status).toBe(200);
+      expect(module.headers.get('content-type')).toContain('javascript');
+    }
 
     // Requests through the real dispatcher reach the redacted server log.
     const serverLogs = await fetch(origin + '/api/server-logs?since=1h&level=warn');

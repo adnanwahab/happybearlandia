@@ -1,5 +1,42 @@
 # HappyBearLandia implementation plan
 
+## Helios 100-law impact dashboards — November 28, 2026
+
+Status: **implemented and locally verified on `codex/helios-law-impact-dashboard`;
+browser CI and human review pending**. See [the review record](reviews/HELIOS-LAW-DASHBOARD.md).
+
+The homepage and experience directory open `/world/helios-laws/`. All 100 exact
+Helios proposals have independent dashboards, explicit measure directions,
+with/without index histories, editable assumptions, timeline controls, source
+text, safeguards, versioned share links and JSON exports. The CC0 catalog is
+pinned to `b167115258743d75dd7065afbb91b05ef517fab1` with a content hash. HFL and
+HGA identities are retained. No Helios application code is copied.
+
+The original aggregate model uses the same declared rollout formula and default
+assumptions for every proposal, with reference index 100. It has no resident
+behavior, empirical calibration or cross-law interactions. Four separately
+source-checked associations also run the existing HBL City/Population engines:
+permits, childcare, sick days and transit. These narrower mechanisms use matched
+seed/state, a versioned two-district synthetic fixture, and exact recorded
+checkpoints. Local runs cover 12 City months or seven Population days. The
+independent index controls do not change those worker inputs.
+
+Verification: 45 focused Bun tests / 2,668 assertions passed, plus three PR
+hygiene tests. The real browser verified homepage entry, all-100 coverage,
+filters, independent zero/adverse settings, share/reopen, a 390-pixel layout,
+actual childcare/transit workers and exact checkpoint scrubbing. Dedicated CI
+adds ten browser regressions and retains source-bound screenshots, exported
+receipts and failure traces. Model/bridge documentation was reviewed against
+the implementation and existing engine contracts.
+
+Remaining limits: 96 proposals have no resident/City behavior adapter; all 100
+index scenarios are explicit assumptions. Physical units, program financing,
+cross-law effects and real-world causal forecasts require reviewed mechanisms
+and data. Missing measurements and unchanged results remain visible. Further
+adapters, human review, merge and authorized production deployment remain
+separate work; no production deployment was performed.
+
+
 ## First-run World guidance and feedback (November 11)
 
 Status: **implemented on review branch; automated verification pending**.
