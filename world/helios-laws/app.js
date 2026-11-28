@@ -49,6 +49,7 @@ function updateURL(push = false) {
 }
 function showError(error) {
   stopPlayback();
+  behaviorPanel?.cancel();
   text('error-message', `Unable to open this scenario: ${error.message}`);
   $('error').hidden = false;
   $('workspace').hidden = true;

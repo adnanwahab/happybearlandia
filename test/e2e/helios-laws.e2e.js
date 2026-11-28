@@ -291,4 +291,14 @@ test('real worker checkpoints scrub and export independently, and cancellation c
   await selectLaw(page, 'HGA-095');
   await expect(page.locator('#behavior-results')).toBeHidden();
   await expect(page.locator('#run-behavior')).toBeEnabled();
+
+  // Invalid history navigation hides the experiment and must stop its computation.
+  await page.evaluate(() => {
+    document.getElementById('run-behavior').click();
+    history.pushState(null, '', '?law=HGA-095&model=unavailable-model');
+    dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await expect(page.locator('#error')).toBeVisible();
+  await expect(page.locator('#workspace')).toBeHidden();
+  await expect.poll(() => page.workers().length).toBe(0);
 });

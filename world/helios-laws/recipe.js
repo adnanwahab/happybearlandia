@@ -50,9 +50,9 @@ export function makeReport(law, result, source, selectedYear) {
     comparison: 'One independently modeled proposal versus a fixed index-100 reference.',
     limitations: [
       'All numerical inputs are illustrative assumptions, not fitted impact estimates.',
-      'The reference is constant by assumption; no economy or individual population is simulated.',
+      'Within the index scenario, the reference is constant by assumption; no economy or individual population is simulated.',
       'The sensitivity range varies effectiveness only; it is not a confidence interval.',
-      'Actual costs, other suggested measures, physical city changes, individual behavior and interactions between laws are not modeled.',
+      'Within the index scenario, actual costs, other suggested measures, physical city changes, individual behavior and interactions between laws are not modeled.',
       'Indices for different proposals cannot be added into a combined impact or welfare score.',
     ],
     result: structuredClone(result),

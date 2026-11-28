@@ -72,6 +72,8 @@ local weekly receipt is distinct from the unchanged server v1/720-minute
 receipt. The browser accepts the model's fractional parameter domain and can
 reopen exponent-form share values. The universe registry test now protects all
 named destinations without a stale fixed catalog count.
+The final review also scoped export limitations to the index scenario and
+ensured invalid browser-history recipes cancel any now-hidden worker.
 
 ## Observed synthetic comparisons
 
