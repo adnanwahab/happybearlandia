@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore all 100 Helios law proposals in HappyBearLandia. Change implementation assumptions and compare the world with and without each proposal.">
+  <title>100 laws, different futures · HappyBearLandia</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/world/helios-laws/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#dashboard">Skip to the selected law</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="HappyBearLandia home"><span class="bear" aria-hidden="true">ʕ•ᴥ•ʔ</span><span>HappyBearLandia<span class="brand-sub">HELIOS LAW LAB</span></span></a>
+    <nav aria-label="Page tools"><a href="/world">Explore World</a><button id="share" type="button" disabled>Share scenario</button><button id="export" class="primary compact" type="button" disabled>Export report</button></nav>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div><p class="eyebrow"><span class="spark" aria-hidden="true">✳</span> A playground for possible futures</p><h1 id="page-title">100 laws.<br class="mobile-break"> Different futures.</h1><p class="intro-copy">Choose a proposal. Change how it rolls out. See what changes in the model.</p></div>
+      <div class="intro-note"><span class="note-mark" aria-hidden="true">◈</span><p><strong>Make the assumptions yours.</strong><br>Illustrative scenarios, with every mechanism in view.</p></div>
+    </section>
+
+    <div id="status" class="status" role="status" aria-live="polite">Loading the 100 Helios proposals…</div>
+    <div id="error" class="error" role="alert" hidden><p id="error-message"></p><button id="reset-link" type="button">Open the default scenario</button></div>
+    <noscript><p class="error">Enable JavaScript to run the local scenario model. The <a href="/world/helios-laws/catalog.json">complete proposal catalog</a> remains available as JSON.</p></noscript>
+
+    <div class="workspace" id="workspace" hidden>
+      <aside class="catalog-panel" aria-label="Law catalog">
+        <details id="catalog-disclosure" open>
+          <summary><span>Choose a law</span><span class="count-pill" id="catalog-count">100</span></summary>
+          <div class="catalog-tools">
+            <label class="search-label" for="search">Find a proposal</label>
+            <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Housing, childcare, HFL-031…" autocomplete="off"></div>
+            <label class="sr-only" for="category">Filter by category</label><select id="category"><option value="">All 10 areas of life</option></select>
+            <label class="behavior-filter"><input id="supported-only" type="checkbox"> With recorded behavior <span>(4)</span></label>
+            <div class="catalog-toolbar"><span id="filter-count">100 proposals</span><button id="run-all" type="button">Simulate all 100</button></div>
+            <p class="micro">Each card is one independent scenario.</p>
+          </div>
+          <div id="law-list" class="law-list" aria-label="Select a proposal"></div>
+          <p id="empty-search" class="empty-search" hidden>No proposals match. Try another term or category.</p>
+        </details>
+        <div class="catalog-foot"><span class="rainbow-rule"></span><p>100 proposals · 10 areas of life<br><span id="catalog-source-label">Pinned Helios editorial catalog</span></p><a id="catalog-source" target="_blank" rel="noopener noreferrer">Read the original catalog</a></div>
+      </aside>
+
+      <article id="dashboard" class="dashboard" tabindex="-1" aria-labelledby="law-title">
+        <header class="law-heading">
+          <div><p class="law-meta"><span id="law-code"></span><span id="law-category"></span></p><h2 id="law-title"></h2><p id="law-goal" class="law-goal"></p></div>
+          <span class="proposal-badge">Proposed law</span>
+        </header>
+
+        <section class="change-summary" aria-labelledby="change-heading">
+          <div class="summary-icon" aria-hidden="true">✳</div><div><p class="eyebrow" id="change-heading">How the world changes in this scenario</p><p id="change-story"></p><p class="summary-limit">Outcome index starts at 100. This is a scenario assumption, not a measured real-world effect.</p></div>
+        </section>
+
+        <div class="metrics" aria-label="Selected year outcomes">
+          <section class="metric-card"><p>Without this law</p><div class="metric-value neutral">100<span>index</span></div><p class="metric-note">Fixed reference assumption</p></section>
+          <section class="metric-card featured"><p>With this law · <span class="year-label">Year 10</span></p><div class="metric-value" id="metric-scenario"></div><p class="metric-note" id="metric-name"></p></section>
+          <section class="metric-card"><p>Difference from reference</p><div class="metric-value" id="metric-delta"></div><p class="metric-note" id="delta-direction"></p></section>
+          <section class="metric-card"><p>Implementation coverage</p><div class="metric-value" id="metric-adoption"></div><p class="metric-note">Of the eligible target group</p></section>
+        </div>
+
+        <section class="panel behavior-panel" aria-labelledby="behavior-heading">
+          <div class="panel-heading"><div><p class="eyebrow">Inside HappyBearLandia</p><h3 id="behavior-heading">Recorded changes in the simulated world</h3></div><span class="small-badge" id="behavior-engine">Mechanism coverage</span></div>
+          <p id="behavior-description" class="body-copy"></p>
+          <div id="behavior-options" class="behavior-options"></div>
+          <div id="behavior-controls" class="behavior-controls" hidden><button id="run-behavior" class="primary" type="button">Run the HBL mechanism</button><button id="cancel-behavior" type="button" hidden>Cancel run</button><p id="behavior-recipe" class="micro"></p></div>
+          <p id="behavior-status" class="behavior-status" role="status" aria-live="polite"></p>
+          <div id="behavior-results" hidden>
+            <p id="behavior-story" class="behavior-story"></p>
+            <div class="behavior-scrubber"><label for="behavior-frame">Recorded checkpoint <output id="behavior-time" for="behavior-frame"></output></label><input id="behavior-frame" type="range" min="0" max="0" step="1" value="0"></div>
+            <div class="table-scroll"><table><caption id="behavior-metrics-caption">Actual model measurements at this checkpoint</caption><thead><tr><th scope="col">Recorded metric</th><th scope="col">Without</th><th scope="col">With mechanism</th><th scope="col">Difference</th></tr></thead><tbody id="behavior-metrics"></tbody></table></div>
+            <details class="actor-details"><summary id="actor-summary">Inspect sampled residents</summary><div id="behavior-actors"></div></details>
+            <p id="behavior-provenance" class="micro"></p>
+            <button id="export-behavior" class="text-button" type="button">Export the recorded comparison</button>
+          </div>
+          <details class="behavior-limits"><summary>What this mechanism does and does not test</summary><ul id="behavior-limit-list"></ul></details>
+        </section>
+
+        <div class="experiment-grid">
+          <section class="panel trajectory-panel" aria-labelledby="trajectory-heading">
+            <div class="panel-heading"><div><p class="eyebrow">Watch the difference unfold</p><h3 id="trajectory-heading">Two paths through time</h3></div><span class="small-badge" id="horizon-label">10-year horizon</span></div>
+            <div class="legend"><span><i class="key scenario"></i>With the law</span><span><i class="key baseline"></i>Without the law</span><span><i class="key range"></i>Assumption range</span></div>
+            <div id="timeline-chart" class="timeline-chart"></div>
+            <div class="time-controls"><button id="play" class="play" type="button" aria-label="Play the timeline">Play</button><label for="year">Inspect year <output id="year-value" for="year">10</output></label><input id="year" type="range" min="0" max="10" value="10" step="1" aria-label="Year to inspect"></div>
+            <p class="chart-note" id="range-description"></p>
+            <details class="table-disclosure"><summary>View the yearly numbers</summary><div class="table-scroll"><table><caption>Dimensionless indices and implementation coverage</caption><thead><tr><th scope="col">Year</th><th scope="col">Without</th><th scope="col">With</th><th scope="col">Difference</th><th scope="col">Coverage</th></tr></thead><tbody id="year-table"></tbody></table></div></details>
+          </section>
+
+          <section class="panel assumptions-panel" aria-labelledby="assumptions-heading">
+            <div class="panel-heading"><div><p class="eyebrow">The future is adjustable</p><h3 id="assumptions-heading">Implementation assumptions</h3></div></div>
+            <p class="control-intro">These inputs belong to the selected law. Changes recalculate immediately.</p>
+            <form id="assumptions">
+              <div class="control"><label for="reach">Target reach <output for="reach" id="reach-value">60%</output></label><input id="reach" name="reach" type="range" min="0" max="100" step="any" value="60"><p>Share of the eligible group the proposal aims to reach.</p></div>
+              <div class="control"><label for="capacity">Delivery capacity <output for="capacity" id="capacity-value">70%</output></label><input id="capacity" name="capacity" type="range" min="0" max="100" step="any" value="70"><p>Share of that intended reach implementation can deliver.</p></div>
+              <div class="control"><label for="effect">Assumed effect at full coverage <output for="effect" id="effect-value">20%</output></label><input id="effect" name="effect" type="range" min="-50" max="50" step="any" value="20"><p id="effect-explanation">A negative value reverses the assumed outcome direction.</p></div>
+              <div class="control-pair"><div><label for="rolloutYears">Rollout years</label><input id="rolloutYears" name="rolloutYears" type="number" min="0.5" max="15" step="any" value="4" required></div><div><label for="delayYears">Start delay (years)</label><input id="delayYears" name="delayYears" type="number" min="0" max="15" step="any" value="0" required></div></div>
+              <details class="advanced"><summary>Horizon and sensitivity</summary><div class="control-pair"><div><label for="years">Years to simulate</label><input id="years" name="years" type="number" min="1" max="30" step="1" value="10" required></div><div><label for="sensitivity">Effect range (± pp)</label><input id="sensitivity" name="sensitivity" type="number" min="0" max="30" step="any" value="10" required></div></div></details>
+              <div class="scenario-presets" aria-label="Example assumptions"><button type="button" data-preset="zero">No rollout</button><button type="button" data-preset="slow">Slow rollout</button><button type="button" data-preset="adverse">Adverse effect</button></div>
+              <button type="button" id="reset-assumptions" class="text-button">Reset this law’s assumptions</button>
+            </form>
+          </section>
+        </div>
+
+        <section class="panel rollout-panel" aria-labelledby="rollout-heading">
+          <div class="panel-heading"><div><p class="eyebrow">From a proposal to an implemented change</p><h3 id="rollout-heading">Who does the rollout reach?</h3></div><span class="small-badge year-label">Year 10</span></div>
+          <div class="rollout-grid"><div class="coverage-visual"><div class="coverage-heading"><strong>Without this law</strong><span>0% new rollout</span></div><div id="baseline-tiles" class="tiles" aria-hidden="true"></div></div><div class="coverage-visual"><div class="coverage-heading"><strong>With this law</strong><span id="coverage-label"></span></div><div id="scenario-tiles" class="tiles" aria-hidden="true"></div></div><div class="rollout-explanation"><p class="eyebrow">The modeled mechanism</p><p id="mechanism-story"></p><p class="micro">100 tiles show coverage percentage, not individual residents, buildings, or a geographic map.</p></div></div>
+        </section>
+
+        <div class="details-grid">
+          <section class="panel" aria-labelledby="implementation-heading"><p class="eyebrow">What the proposal actually says</p><h3 id="implementation-heading">The implementation</h3><p id="law-implementation" class="body-copy"></p><p class="small-label" id="shared-goal-title"></p></section>
+          <section class="panel safeguards" aria-labelledby="safeguards-heading"><p class="eyebrow">Look for the tradeoffs</p><h3 id="safeguards-heading">Risks &amp; safeguards</h3><p id="law-safeguards" class="body-copy"></p><p class="micro">Source concerns to investigate. Their costs and side effects are not quantified by this model.</p></section>
+        </div>
+
+        <section class="panel evidence-panel" aria-labelledby="evidence-heading">
+          <div class="panel-heading"><div><p class="eyebrow">Keep the result inspectable</p><h3 id="evidence-heading">What we know. What we’re assuming.</h3></div></div>
+          <div class="evidence-grid"><div><h4>From the Helios catalog</h4><p id="source-identity"></p><ul id="other-measures"></ul><p>Cost estimate: <strong>not supplied</strong>.<br>Empirical impact evidence: <strong>not evaluated</strong>.</p><a id="law-source" target="_blank" rel="noopener noreferrer">Inspect the pinned source</a></div><div><h4>From this scenario model</h4><p>Coverage = reach × delivery capacity × a smooth rollout curve. The selected outcome index changes in proportion to that coverage and your assumed effect.</p><p>All 100 proposals share the same rollout curve and default coefficients. Each has an explicit outcome measure and direction; there are no fitted per-law effect estimates. The reference stays at 100. The shaded range changes only the assumed effect; it is not a confidence interval.</p><p><strong>Not modeled:</strong> actual population behavior, budgets, physical city changes, interactions between laws, or the other suggested measures.</p></div><div><h4>Reproduce this experiment</h4><dl class="provenance"><dt>Model</dt><dd id="model-version"></dd><dt>Catalog revision</dt><dd id="catalog-revision"></dd><dt>Randomness</dt><dd>None · deterministic calculation</dd><dt>Storage</dt><dd>Assumptions stay in this tab and its share URL.</dd></dl><p class="micro">Each law runs independently. Results across different measures cannot be added into a total impact score.</p></div></div>
+        </section>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer"><a href="/">HappyBearLandia</a><span>Propose. Simulate. Inspect. Revise.</span><a href="/world/future-machine.html">Explore the City simulation</a></footer>
+  <dialog id="share-dialog" aria-labelledby="share-heading"><form method="dialog"><button class="dialog-close" aria-label="Close share dialog">Close</button><h2 id="share-heading">Reopen the same future</h2><p>This link includes the law, every assumption, the selected year, and the source and model versions.</p><label for="share-url">Scenario URL</label><textarea id="share-url" rows="5" readonly></textarea><button id="copy-link" class="primary" type="button">Copy link</button><p id="share-feedback" role="status" aria-live="polite"></p></form></dialog>
+  <script type="module" src="/world/helios-laws/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+name: Helios law dashboards
+
+on:
+  pull_request:
+    paths:
+      - 'world/helios-laws/**'
+      - 'world/laws/**'
+      - 'world/population/**'
+      - 'world/city/**'
+      - 'world/universe/**'
+      - 'index.html'
+      - 'server.js'
+      - 'package.json'
+      - 'bun.lock'
+      - 'test/helios-law*.test.js'
+      - 'test/html-navigation.test.js'
+      - 'test/universe-shell.test.js'
+      - 'test/server.test.js'
+      - 'test/support/browser-*.js'
+      - 'test/e2e/helios-laws.e2e.js'
+      - 'test/helios-laws.browser.config.js'
+      - '.github/workflows/helios-laws.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'world/helios-laws/**'
+      - 'world/laws/**'
+      - 'world/population/**'
+      - 'world/city/**'
+      - 'world/universe/**'
+      - 'index.html'
+      - 'server.js'
+      - 'package.json'
+      - 'bun.lock'
+      - 'test/helios-law*.test.js'
+      - 'test/html-navigation.test.js'
+      - 'test/universe-shell.test.js'
+      - 'test/server.test.js'
+      - 'test/support/browser-*.js'
+      - 'test/e2e/helios-laws.e2e.js'
+      - 'test/helios-laws.browser.config.js'
+      - '.github/workflows/helios-laws.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: helios-laws-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-bound-dashboards:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      TESTED_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - name: Model, recipe, bridge, navigation and normal-server contracts
+        id: contracts
+        run: >
+          bun --no-env-file test --timeout 60000
+          test/helios-law-model.test.js
+          test/helios-law-dashboard.test.js
+          test/helios-law-behavior-bridge.test.js
+          test/html-navigation.test.js
+          test/universe-shell.test.js
+          test/server.test.js
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+      - name: Real page and Worker browser regressions
+        id: browser
+        run: bunx playwright test --config test/helios-laws.browser.config.js
+      - name: Record the exact tested source and check outcomes
+        if: always()
+        env:
+          CONTRACTS_OUTCOME: ${{ steps.contracts.outcome }}
+          BROWSER_OUTCOME: ${{ steps.browser.outcome }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          actual = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          evidence = pathlib.Path('test-results/helios-laws')
+          evidence.mkdir(parents=True, exist_ok=True)
+          (evidence / 'tested-source.json').write_text(json.dumps({
+              'testedHeadSha': actual,
+              'requestedHeadSha': os.environ['TESTED_HEAD_SHA'],
+              'contractsOutcome': os.environ['CONTRACTS_OUTCOME'],
+              'browserOutcome': os.environ['BROWSER_OUTCOME'],
+              'screenshotRoute': '/world/helios-laws/?law=HGA-095',
+              'screenshotViewports': [{'width': 1440, 'height': 1000}, {'width': 390, 'height': 844}],
+              'runUrl': f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+          }, indent=2) + '\n')
+          assert actual == os.environ['TESTED_HEAD_SHA'], 'Checkout does not match the requested evidence SHA'
+          PY
+      - name: Preserve screenshots, exported reports and failure traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: helios-laws-browser-${{ env.TESTED_HEAD_SHA }}
+          path: |
+            test-results/helios-laws/
+            playwright-report/helios-laws/
+          if-no-files-found: error
+          retention-days: 14

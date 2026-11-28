@@ -30,6 +30,7 @@ function canonicalPath(path) {
   return path.replace(/\/index\.html$/, '').replace(/\.html$/, '').replace(/\/$/, '') || '/';
 }
 const aliases = new Map([
+  ['/helios-laws', '/world/helios-laws'],
   ['/world/visualize-consitution', '/visualize-constitution'],
   ['/world/visualize-constitution', '/visualize-constitution'],
   ['/world/reality-compiler', '/reality-compiler'],
