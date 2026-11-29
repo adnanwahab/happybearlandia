@@ -78,6 +78,21 @@ test('the normal homepage opens all 100 canonical proposal dashboards', async ({
   await expect(page.locator('#law-list .card-result')).toHaveCount(100);
 });
 
+test('homepage navigation respects reduced motion when portal setup arrives late', async ({ page }) => {
+  await page.goto('/');
+  // Reproduce the first-paint race without masking browser promise rejections.
+  // Routing disables the cache, so the destination really waits for this script.
+  await page.route('**/world/universe/portal.js', async intercepted => {
+    await new Promise(resolve => setTimeout(resolve, 400));
+    await intercepted.continue();
+  });
+  await page.getByRole('link', { name: 'Simulate the 100 Helios laws', exact: true }).click();
+  await page.waitForLoadState('load');
+  await expect(page.locator('#workspace')).toBeVisible();
+  await expect(page.locator('html')).toHaveClass(/portal-reduced/);
+  await expect(page.locator('#law-benefits li')).toHaveText(benefitsForLaw(law('HGA-012')).intendedBenefits);
+});
+
 test('search, categories and recorded-mechanism filtering compose without inventing coverage', async ({ page }) => {
   await openLab(page);
   await page.locator('#search').fill('HFL-031');

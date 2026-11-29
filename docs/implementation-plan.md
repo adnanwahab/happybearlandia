@@ -38,7 +38,7 @@ checks and separate actual-worker replay, with complete JSON/CLI receipts.
 Verification: 83 focused integration tests / 12,552 assertions and three PR
 hygiene tests passed. Managed-browser QA verified research/note displays, index
 recomputation and invalidation, plus exact transit replay across 97 checkpoints,
-3,298 metric values and 2,328 retained actor records. Thirteen CI browser cases
+3,298 metric values and 2,328 retained actor records. Fourteen CI browser cases
 cover the normal entry, all-100 catalog, mobile layout, downloads/CLI, real
 workers, cancellation and changes during pending verification. Empirical
 validation of the 100 laws, the remaining research reviews, additional behavior

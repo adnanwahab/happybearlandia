@@ -123,8 +123,17 @@ changed from 60% to 30%, changing its assumed difference from −8.4 to −4.2.
 Desktop screenshots were visually reviewed. Browser-extension metadata errors
 were separate from the application; page-level exceptions are gated by CI.
 
-The focused CI suite contains 13 browser regressions, including desktop/mobile
+The focused CI suite contains 14 browser regressions, including desktop/mobile
 layout, navigation, note matching, real workers, cancellation, pending-proof
 invalidation and browser-download/CLI round trips. CI status and exact tested
 head are reported on the PR; generated screenshots/traces are CI artifacts and
 are not committed. Production deployment is not part of this slice.
+
+The first CI run passed all new calculation, evidence, replay and CLI cases but
+exposed an intermittent reduced-motion rejection during homepage navigation.
+The next run passed all 13 cases before that repair, confirming a timing race.
+The existing deferred portal script now also blocks first rendering on this
+page, so its reveal/cancellation handlers and reduced-motion setup run before
+the transition begins. Its parsed-DOM semantics remain unchanged. A new delayed
+portal-script regression preserves strict uncaught-error checks. This ordering
+follows [Chrome's cross-document transition guidance](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/consistent-cross-document-transitions).
