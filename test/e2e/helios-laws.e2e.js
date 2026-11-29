@@ -93,6 +93,28 @@ test('homepage navigation respects reduced motion when portal setup arrives late
   await expect(page.locator('#law-benefits li')).toHaveText(benefitsForLaw(law('HGA-012')).intendedBenefits);
 });
 
+test('a live local motion preference keeps homepage and law navigation consistent', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const policy = () => page.evaluate(() => Array.from(document.styleSheets)
+    .flatMap(sheet => Array.from(sheet.cssRules))
+    .filter(rule => rule.constructor.name === 'CSSViewTransitionRule').at(-1)?.navigation);
+  await expect.poll(policy).toBe('auto');
+  const inspector = page.locator('[data-motion-inspector]');
+  await inspector.locator('summary').click();
+  const reduced = inspector.getByRole('checkbox', { name: 'Reduce motion', exact: true });
+  await reduced.check();
+  await expect.poll(policy).toBe('none');
+  await reduced.uncheck();
+  await expect.poll(policy).toBe('auto');
+  await reduced.check();
+  await expect.poll(policy).toBe('none');
+  await page.getByRole('link', { name: 'Simulate the 100 Helios laws', exact: true }).click();
+  await page.waitForLoadState('load');
+  await expect(page.locator('#workspace')).toBeVisible();
+  await expect(page.locator('html')).toHaveClass(/portal-reduced/);
+});
+
 test('search, categories and recorded-mechanism filtering compose without inventing coverage', async ({ page }) => {
   await openLab(page);
   await page.locator('#search').fill('HFL-031');

@@ -38,10 +38,13 @@ checks and separate actual-worker replay, with complete JSON/CLI receipts.
 Verification: 83 focused integration tests / 12,552 assertions and three PR
 hygiene tests passed. Managed-browser QA verified research/note displays, index
 recomputation and invalidation, plus exact transit replay across 97 checkpoints,
-3,298 metric values and 2,328 retained actor records. Fourteen CI browser cases
+3,298 metric values and 2,328 retained actor records. Fifteen CI browser cases
 cover the normal entry, all-100 catalog, mobile layout, downloads/CLI, real
-workers, cancellation and changes during pending verification. Empirical
-validation of the 100 laws, the remaining research reviews, additional behavior
+workers, cancellation and changes during pending verification. Browser coverage
+also includes reduced-motion navigation from the homepage: the shared
+motion layer now keeps native capture aligned with initial and live preferences.
+Twelve additional motion/media tests passed. Empirical validation of the 100
+laws, the remaining research reviews, additional behavior
 adapters, financing and cross-law effects remain unavailable.
 
 ## Helios 100-law impact dashboards — November 28, 2026

@@ -123,7 +123,7 @@ changed from 60% to 30%, changing its assumed difference from −8.4 to −4.2.
 Desktop screenshots were visually reviewed. Browser-extension metadata errors
 were separate from the application; page-level exceptions are gated by CI.
 
-The focused CI suite contains 14 browser regressions, including desktop/mobile
+The focused CI suite contains 15 browser regressions, including desktop/mobile
 layout, navigation, note matching, real workers, cancellation, pending-proof
 invalidation and browser-download/CLI round trips. CI status and exact tested
 head are reported on the PR; generated screenshots/traces are CI artifacts and
@@ -137,3 +137,14 @@ page, so its reveal/cancellation handlers and reduced-motion setup run before
 the transition begins. Its parsed-DOM semantics remain unchanged. A new delayed
 portal-script regression preserves strict uncaught-error checks. This ordering
 follows [Chrome's cross-document transition guidance](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/consistent-cross-document-transitions).
+
+Further CI isolated a second cause: the homepage's shared motion stylesheet
+unconditionally re-enabled navigation capture after the portal's reduced-motion
+opt-out. `shared/media/motion.js` now keeps that rule aligned with its existing
+combined OS/local preference, including live changes, and removes the rule on
+disposal. Presentation tokens and simulation clocks are unchanged. A browser
+case switches the local preference in both directions before entering Helios;
+the focused workflow also runs the existing motion and media preference tests.
+Those 12 additional tests passed locally (41 assertions), bringing the focused
+workflow's contract set to 95 tests. The shared code adds no policy model or
+new preference and retains ordinary navigation.

@@ -8,6 +8,8 @@ on:
       - 'world/population/**'
       - 'world/city/**'
       - 'world/universe/**'
+      - 'shared/media/motion.js'
+      - 'shared/media/preferences.js'
       - 'index.html'
       - 'server.js'
       - 'package.json'
@@ -29,6 +31,8 @@ on:
       - 'world/population/**'
       - 'world/city/**'
       - 'world/universe/**'
+      - 'shared/media/motion.js'
+      - 'shared/media/preferences.js'
       - 'index.html'
       - 'server.js'
       - 'package.json'
@@ -77,6 +81,8 @@ jobs:
           test/html-navigation.test.js
           test/universe-shell.test.js
           test/server.test.js
+          test/motion.test.js
+          test/media-pipeline.test.js
       - name: Install Chromium
         run: bunx playwright install --with-deps chromium
       - name: Real page and Worker browser regressions
