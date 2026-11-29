@@ -22,12 +22,11 @@
     mark(document.querySelector('#view, #app, main'), arrival.id);
     try { sessionStorage.removeItem(key); } catch {}
   }
-  // Disable even root animation for both OS and the existing local motion override.
+  // Keep navigation opt-in stable: this deferred script may run after capture
+  // begins, before it can observe the native transition's rejected ready promise.
+  // The class/media CSS removes motion; pagereveal also skips an observed capture.
   if (reduced()) {
     document.documentElement.classList.add('portal-reduced');
-    const style = document.createElement('style');
-    style.textContent = '@view-transition { navigation: none; }';
-    document.head.append(style);
   }
   document.addEventListener('click', event => {
     const link = event.target.closest('a[data-portal-id]');

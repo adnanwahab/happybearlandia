@@ -13,6 +13,9 @@ slice. Citizen Lives [CI run 46205526136](https://github.com/adnanwahab/happybea
 passed its behavior/compatibility step and all three Chromium journeys at head
 `32981f02147b0c5baa5c45aed5d2314812355a0f`. Browser reporting also retains a full
 HTML report so attached desktop/mobile screenshots remain inspectable artifacts.
+The complete report and screenshots were uploaded by
+[run 46206226253](https://github.com/adnanwahab/happybearlandia/actions/runs/46206226253/artifacts/15286874990)
+at head `ed9630f0ea8ada2db062313c22348a67a6b88933`; all three journeys passed.
 Subsequent head status and wider integration checks are recorded on the PR.
 
 The first complete slice adds three persistent wants and eight retained memories
@@ -59,8 +62,9 @@ The additional family failure is `permanent birth and first birthday survive
 more than128 actual care events` in `world/house/family-system.test.js`. Its care
 loop attempts a new action before the preceding action finishes its attended
 minutes, producing `A participant already has a player-directed activity`.
-The exact test also fails on the unchanged base SHA above, with the same source
-locations. This work does not modify that test or the unrelated House action rule.
+The exact test also fails on unchanged original base
+`c74a14cfcf655fd9876bcb92618b48c83638cedb`, with the same source locations.
+This work does not modify that test or the unrelated House action rule.
 
 ## Review against the model description
 
@@ -100,6 +104,20 @@ now retain the actual manifest, with version validation when supplied. Older
 receipts still play recorded frames without invented rule provenance. Receipt
 rerun semantics and existing behavior settings are unchanged. The updated Helios
 tests verify detached metadata, current/legacy rules and unknown-version rejection.
+
+### Reduced-motion navigation integration
+
+Wider browser CI exposed an intermittent homepage-to-Helios error:
+`ViewTransition opt-in disabled`. The shared deferred portal script replaced an
+initial native transition opt-in with `navigation: none` during activation.
+Removing that late opt-out keeps navigation stable. The existing OS/local motion
+CSS, skipped transition names and `pagereveal` cancellation still suppress motion;
+transition promise observation and all page-error assertions remain in place.
+The final-head CI result on the PR records verification after this fix. This
+failure was not reproduced on the base and is not claimed as a proven baseline
+failure. The event timing concern is consistent with
+[Chrome's cross-document transition guidance](https://developer.chrome.com/docs/web-platform/view-transitions/cross-document),
+which requires `pagereveal` observation before the first rendering opportunity.
 
 ## Actual scale observations and limits
 

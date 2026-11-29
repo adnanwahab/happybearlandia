@@ -9,6 +9,7 @@ on:
       - 'world/resident-rules.js'
       - 'world/universe/**'
       - 'test/citizen-*'
+      - 'test/portal-transition.test.js'
       - 'test/e2e/citizen-lives.e2e.js'
       - 'package.json'
       - '.github/workflows/citizen-lives.yml'
@@ -26,7 +27,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - name: Citizen behavior, paired replay and compatibility
-        run: bun test --timeout 60000 test/citizen-life.test.js test/citizen-lab.test.js test/citizen-life-view.test.js test/resident-rules-compatibility.test.js test/population-needs.test.js test/person-needs.test.js world/population/checkpoint.test.js
+        run: bun test --timeout 60000 test/citizen-life.test.js test/citizen-lab.test.js test/citizen-life-view.test.js test/resident-rules-compatibility.test.js test/population-needs.test.js test/person-needs.test.js test/portal-transition.test.js world/population/checkpoint.test.js
       - name: Install Chromium
         run: bunx playwright install --with-deps chromium
       - name: Citizen journey and narrow-screen verification
