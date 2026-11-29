@@ -9,6 +9,7 @@
   <title>100 laws, different futures · HappyBearLandia</title>
   <link rel="icon" href="/favicon.ico">
   <link rel="stylesheet" href="/world/helios-laws/style.css">
+  <link rel="stylesheet" href="/world/helios-laws/evidence.css">
   <link rel="stylesheet" href="/world/universe/portal.css">
   <script src="/world/universe/portal.js" defer></script>
 </head>
@@ -53,16 +54,36 @@
           <span class="proposal-badge">Proposed law</span>
         </header>
 
+        <section class="panel benefits-panel" aria-labelledby="benefits-heading">
+          <div class="panel-heading"><div><p class="eyebrow">The reason for the proposal</p><h3 id="benefits-heading">What this law aims to improve</h3></div><span class="small-badge" id="benefit-evidence-status">Intended benefits</span></div>
+          <ul id="law-benefits" class="benefit-list"></ul>
+          <p id="benefit-beneficiaries" class="body-copy"></p>
+          <div class="research-summary"><h4>What supports these benefits?</h4><p id="research-summary"></p><p id="research-conclusion" class="micro"></p></div>
+          <details class="research-details"><summary>Inspect the evidence and how to test the claim</summary><div id="research-records" class="research-records"></div><h4>What would establish a benefit for this proposal?</h4><p id="benefit-test-plan" class="body-copy"></p></details>
+          <details class="benefit-note-details"><summary>How your benefit notes match this law</summary><p id="benefit-note-source"></p><ul id="benefit-note-matches"></ul><p id="benefit-catalog-note" class="micro"></p><details><summary>Notes without a matching proposal in this catalog</summary><ul id="unmatched-benefit-notes"></ul></details></details>
+        </section>
+
         <section class="change-summary" aria-labelledby="change-heading">
-          <div class="summary-icon" aria-hidden="true">✳</div><div><p class="eyebrow" id="change-heading">How the world changes in this scenario</p><p id="change-story"></p><p class="summary-limit">Outcome index starts at 100. This is a scenario assumption, not a measured real-world effect.</p></div>
+          <div class="summary-icon" aria-hidden="true">✳</div><div><p class="eyebrow" id="change-heading">What the assumed index scenario computes</p><p id="change-story"></p><p class="summary-limit">This calculation uses your assumptions. It does not estimate the real size of the benefits above.</p></div>
         </section>
 
         <div class="metrics" aria-label="Selected year outcomes">
           <section class="metric-card"><p>Without this law</p><div class="metric-value neutral">100<span>index</span></div><p class="metric-note">Fixed reference assumption</p></section>
           <section class="metric-card featured"><p>With this law · <span class="year-label">Year 10</span></p><div class="metric-value" id="metric-scenario"></div><p class="metric-note" id="metric-name"></p></section>
-          <section class="metric-card"><p>Difference from reference</p><div class="metric-value" id="metric-delta"></div><p class="metric-note" id="delta-direction"></p></section>
+          <section class="metric-card"><p>Assumed index change</p><div class="metric-value" id="metric-delta"></div><p class="metric-note" id="delta-direction"></p></section>
           <section class="metric-card"><p>Implementation coverage</p><div class="metric-value" id="metric-adoption"></div><p class="metric-note">Of the eligible target group</p></section>
         </div>
+
+        <section class="panel computation-panel" aria-labelledby="computation-heading">
+          <div class="panel-heading"><div><p class="eyebrow">Follow the number back to its inputs</p><h3 id="computation-heading">Where does this number come from?</h3></div><span id="computation-state" class="small-badge">Inspectable calculation</span></div>
+          <p class="default-calculation-note"><strong>Why ±8.4 on so many laws?</strong> Every proposal starts with the same 60% reach, 70% capacity and 20% assumed effect. At full rollout, 100 × 0.60 × 0.70 × 0.20 = 8.4. The sign follows the measure’s intended direction. This is shared arithmetic, not 100 independently estimated policy effects.</p>
+          <output id="index-equation" class="index-equation" aria-label="Selected-year index calculation"></output>
+          <dl class="computation-values"><div><dt>Rollout at this year</dt><dd id="proof-rollout"></dd></div><div><dt>Delivered coverage</dt><dd id="proof-coverage"></dd></div><div><dt>Computed scenario index</dt><dd id="proof-scenario"></dd></div></dl>
+          <div class="verification-actions"><button id="verify-calculation" class="primary" type="button">Recompute &amp; verify</button><button id="export-proof" type="button" class="text-button" disabled>Export calculation + checks</button><a href="/world/helios-laws/model.js" target="_blank" rel="noopener noreferrer">Read the calculation code</a></div>
+          <p id="verification-status" class="verification-status" role="status" aria-live="polite">Run the check to compare a fresh calculation with every recorded year, test a zero effect, and change an input.</p>
+          <ul id="verification-checks" class="verification-checks"></ul>
+          <details class="proof-details"><summary>Exact inputs, arithmetic and reproducibility record</summary><pre id="computation-trace"></pre><pre id="verification-record" hidden></pre><p>Verification establishes that these outputs follow from this code and these inputs. It does not validate the assumed 20% effectiveness, establish a real-world benefit, or attest that a remote server performed the calculation.</p><p>To independently check an exported report from a checkout of this code: <code>bun scripts/verify-helios-law-report.js report.json</code>. Add <code>--behavior</code> to rerun a completed recorded-behavior experiment too.</p></details>
+        </section>
 
         <section class="panel behavior-panel" aria-labelledby="behavior-heading">
           <div class="panel-heading"><div><p class="eyebrow">Inside HappyBearLandia</p><h3 id="behavior-heading">Recorded changes in the simulated world</h3></div><span class="small-badge" id="behavior-engine">Mechanism coverage</span></div>
@@ -76,6 +97,7 @@
             <div class="table-scroll"><table><caption id="behavior-metrics-caption">Actual model measurements at this checkpoint</caption><thead><tr><th scope="col">Recorded metric</th><th scope="col">Without</th><th scope="col">With mechanism</th><th scope="col">Difference</th></tr></thead><tbody id="behavior-metrics"></tbody></table></div>
             <details class="actor-details"><summary id="actor-summary">Inspect sampled residents</summary><div id="behavior-actors"></div></details>
             <p id="behavior-provenance" class="micro"></p>
+            <div class="behavior-verification"><div class="verification-actions"><button id="verify-behavior" type="button">Re-run &amp; compare every checkpoint</button><span id="behavior-verification-state" class="small-badge">Replay not checked</span></div><p id="behavior-verification-status" role="status" aria-live="polite">A fresh worker can rerun the same seed, initial world and mechanism, then compare the complete recorded result.</p><details><summary>Inspect the replay verification record</summary><pre id="behavior-verification-record"></pre></details></div>
             <button id="export-behavior" class="text-button" type="button">Export the recorded comparison</button>
           </div>
           <details class="behavior-limits"><summary>What this mechanism does and does not test</summary><ul id="behavior-limit-list"></ul></details>
@@ -118,7 +140,7 @@
 
         <section class="panel evidence-panel" aria-labelledby="evidence-heading">
           <div class="panel-heading"><div><p class="eyebrow">Keep the result inspectable</p><h3 id="evidence-heading">What we know. What we’re assuming.</h3></div></div>
-          <div class="evidence-grid"><div><h4>From the Helios catalog</h4><p id="source-identity"></p><ul id="other-measures"></ul><p>Cost estimate: <strong>not supplied</strong>.<br>Empirical impact evidence: <strong>not evaluated</strong>.</p><a id="law-source" target="_blank" rel="noopener noreferrer">Inspect the pinned source</a></div><div><h4>From this scenario model</h4><p>Coverage = reach × delivery capacity × a smooth rollout curve. The selected outcome index changes in proportion to that coverage and your assumed effect.</p><p>All 100 proposals share the same rollout curve and default coefficients. Each has an explicit outcome measure and direction; there are no fitted per-law effect estimates. The reference stays at 100. The shaded range changes only the assumed effect; it is not a confidence interval.</p><p><strong>Not modeled:</strong> actual population behavior, budgets, physical city changes, interactions between laws, or the other suggested measures.</p></div><div><h4>Reproduce this experiment</h4><dl class="provenance"><dt>Model</dt><dd id="model-version"></dd><dt>Catalog revision</dt><dd id="catalog-revision"></dd><dt>Randomness</dt><dd>None · deterministic calculation</dd><dt>Storage</dt><dd>Assumptions stay in this tab and its share URL.</dd></dl><p class="micro">Each law runs independently. Results across different measures cannot be added into a total impact score.</p></div></div>
+          <div class="evidence-grid"><div><h4>From the Helios catalog</h4><p id="source-identity"></p><ul id="other-measures"></ul><p>Cost estimate: <strong>not supplied</strong>.<br>The pinned source’s impact field: <strong>not evaluated</strong>. Separately reviewed related research appears in the benefits panel.</p><a id="law-source" target="_blank" rel="noopener noreferrer">Inspect the pinned source</a></div><div><h4>From this scenario model</h4><p>Coverage = reach × delivery capacity × a smooth rollout curve. The selected outcome index changes in proportion to that coverage and your assumed effect.</p><p>All 100 proposals share the same rollout curve and default coefficients. Each has an explicit outcome measure and direction; there are no fitted per-law effect estimates. The reference stays at 100. The shaded range changes only the assumed effect; it is not a confidence interval.</p><p><strong>Outside the index calculation:</strong> actual population behavior, budgets, physical city changes, interactions between laws, or the other suggested measures. Supported recorded-behavior runs are a separate experiment.</p></div><div><h4>Reproduce this experiment</h4><dl class="provenance"><dt>Model</dt><dd id="model-version"></dd><dt>Catalog revision</dt><dd id="catalog-revision"></dd><dt>Randomness</dt><dd>None · deterministic calculation</dd><dt>Storage</dt><dd>Assumptions stay in this tab and its share URL.</dd></dl><p class="micro">Each law runs independently. Results across different measures cannot be added into a total impact score.</p></div></div>
         </section>
       </article>
     </div>

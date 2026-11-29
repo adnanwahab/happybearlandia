@@ -174,6 +174,61 @@ negative effectiveness, sensitivity bounds and ordering, malformed inputs,
 changed-measure rejection and input/run isolation. The coordinator verifies
 the integrated browser workflow separately.
 
+### Inspectable computation and independent replay
+
+[computation-proof.js](../../world/helios-laws/computation-proof.js) adds
+verification without changing this model's rules or coefficients. The default
+terminal magnitude is `100 × 0.60 × 0.70 × 1 × 0.20 = 8.4` index points;
+the explicit direction supplies its sign. Equal default magnitudes are a
+consequence of the common assumed inputs. They are not separate estimated
+policy effects.
+
+`explainIndexComputation` returns the inputs and each intermediate quantity for
+one recorded year, including clamped progress, smoothstep, effective coverage,
+outcome, difference and sensitivity corners. `verifyIndexRun` requires the
+exact bundled catalog record and provenance, verifies the catalog's raw
+SHA-256, makes a fresh `simulateLaw` call, and compares every unrounded result
+field using canonical JSON. It also derives each year's arithmetic separately,
+runs a zero-effect control, and changes reach to test the expected response.
+The independent arithmetic permits absolute tolerance `1e-10` plus relative
+tolerance `1e-12`; exact history equality and hashes still reject smaller
+alterations. A zero-response perturbation can legitimately pass when another
+input prevents an effect.
+
+The verification schema is `hbl-helios-computation-verification.v1`; sorted
+object keys and unchanged array order use `hbl-canonical-json.v1`. Serialization
+rejects nonfinite, cyclic, executable and silently lossy data. SHA-256 covers
+the authority, input and complete result. Missing Web Crypto is an explicit
+verification failure. Digests identify the compared data; they are not
+signatures, external attestations or evidence that a policy works.
+
+The page binds a verification to the entire normalized recipe and result;
+input changes and late asynchronous responses cannot leave a stale PASS state.
+The offline [report verifier](../../scripts/verify-helios-law-report.js) loads
+the same checked source, recomputes results and optional stored verification
+manifests, and exits nonzero on failure. With `--behavior`, it additionally
+executes the existing comparison engine from the retained recipe and compares
+the full recorded receipt. The browser's corresponding replay creates a fresh
+worker. Verification covers retained observations and bounded actor samples,
+not the entire unexported engine state.
+
+### Proposed benefits and external research
+
+[benefits.js](../../world/helios-laws/benefits.js) supplies source-bound intended
+benefits and evaluation questions for all 100 proposals. Explicit aligned and
+partial associations refer to a differently numbered user-supplied policy
+list. No association is inferred from a numeric suffix. Unsupported numerical
+claims from that list are excluded.
+
+[research-evidence.js](../../world/helios-laws/research-evidence.js) supplies
+24 related primary-source records across 23 exact proposals and an explicit
+not-reviewed state for the remaining 77. Findings retain their design, setting,
+limits and narrow scope, including null and adverse results. These modules
+have no authority over model coefficients, actual behavior observations or
+the catalog's editorial status. The aggregate scenario, deterministic replay,
+and external evidence answer different questions; none is an empirical
+validation of all 100 proposed laws.
+
 ## Optional recorded-behavior bridge
 
 [behavior-bridge.js](../../world/helios-laws/behavior-bridge.js) adds a separate,

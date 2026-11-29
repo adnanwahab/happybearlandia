@@ -1,0 +1,161 @@
+.benefits-panel {
+  border-color:#3b5145;
+  background:linear-gradient(140deg,#18231e,#131b1f 65%);
+}
+.benefit-list {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+  padding:0;
+  margin:20px 0 18px;
+  list-style:none;
+}
+.benefit-list li {
+  padding:4px 0 4px 17px;
+  border-left:3px solid var(--mint);
+  font-size:1rem;
+  line-height:1.65;
+}
+#benefit-beneficiaries { color:#c0cec6; }
+.research-summary {
+  border-top:1px solid var(--line);
+  margin-top:20px;
+  padding-top:18px;
+}
+.research-summary h4,.research-details h4 {
+  font-size:1rem;
+  margin-bottom:8px;
+}
+.research-summary>p,.research-details>p {
+  font-size:1rem;
+  line-height:1.6;
+  color:#c3d1cd;
+}
+.research-summary .micro {
+  font-size:.875rem;
+  margin-top:10px;
+  color:var(--muted);
+}
+.research-details,.benefit-note-details,.proof-details {
+  margin-top:18px;
+  border-top:1px solid var(--line);
+  padding-top:4px;
+}
+.research-details summary,.benefit-note-details summary,.proof-details summary,.behavior-verification summary {
+  min-height:44px;
+  padding:12px 0;
+  cursor:pointer;
+  color:var(--mint);
+  font-size:.9375rem;
+}
+.research-records {
+  display:grid;
+  gap:16px;
+  margin:8px 0 22px;
+}
+.research-record {
+  background:#0e1717;
+  border:1px solid #304139;
+  border-radius:10px;
+  padding:18px;
+  min-width:0;
+}
+.research-record p { margin-top:9px; font-size:1rem; line-height:1.6; }
+.research-record .research-metadata { font-size:.875rem; color:var(--muted); }
+.research-record .research-context,.research-record .research-limits { font-size:.9375rem; color:#afc0b7; }
+.research-unavailable,.benefit-note-details p,.benefit-note-details li {
+  color:#b7c9bf;
+  font-size:.9375rem;
+  line-height:1.65;
+}
+.benefit-note-details li { margin:8px 0; }
+#unmatched-benefit-notes { max-height:260px; overflow:auto; }
+.computation-panel {
+  border-color:#504966;
+  background:linear-gradient(145deg,#1e1c2b,#131b1f 68%);
+}
+.default-calculation-note {
+  color:#c8c4d7;
+  font-size:1rem;
+  line-height:1.65;
+  margin:18px 0;
+}
+.default-calculation-note strong { color:#e3d9ff; }
+.index-equation {
+  display:block;
+  padding:18px;
+  border:1px solid #494159;
+  border-radius:10px;
+  background:#100f18;
+  color:#e0d4ff;
+  font:500 clamp(1rem,1.5vw,1.2rem)/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;
+  overflow-wrap:anywhere;
+}
+.computation-values {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px;
+  margin:20px 0;
+}
+.computation-values dt { font-size:.875rem; color:var(--muted); }
+.computation-values dd {
+  margin:5px 0 0;
+  color:#e6ddf3;
+  font-size:1.05rem;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.verification-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:12px;
+  margin-top:16px;
+}
+.verification-actions a { font-size:.875rem; }
+.verification-status,#behavior-verification-status {
+  font-size:.9375rem;
+  line-height:1.6;
+  color:#bbcbd0;
+  margin-top:14px;
+}
+.verification-checks {
+  list-style:none;
+  padding:0;
+  margin:14px 0 0;
+  display:grid;
+  gap:8px;
+}
+.verification-checks li {
+  font-size:.9375rem;
+  line-height:1.6;
+  padding-left:12px;
+  border-left:2px solid var(--line);
+}
+.verification-checks .check-passed { border-color:var(--teal); color:#b9e5cf; }
+.verification-checks .check-failed { border-color:var(--warm); color:#ffbfad; }
+.small-badge[data-verified="true"] { border-color:#547f61; color:#c7f5aa; }
+.proof-details pre,.behavior-verification pre {
+  max-width:100%;
+  max-height:420px;
+  overflow:auto;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  border-radius:8px;
+  padding:16px;
+  background:#0c1114;
+  color:#c8d4d8;
+  font:.875rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+.proof-details p { margin-top:12px; font-size:.9375rem; color:var(--muted); line-height:1.6; }
+.proof-details code { overflow-wrap:anywhere; color:#e0d4ff; }
+.behavior-verification { border-top:1px solid var(--line); margin:18px 0; padding-top:4px; }
+@media(max-width:700px) {
+  .benefit-list,.computation-values { grid-template-columns:1fr; gap:14px; }
+  .computation-values>div { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+  .computation-values dd { text-align:right; }
+  .research-record { padding:14px; }
+  .verification-actions { align-items:stretch; }
+  .verification-actions>button { max-width:100%; white-space:normal; }
+  .index-equation { padding:14px; }
+}

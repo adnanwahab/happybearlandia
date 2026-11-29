@@ -1,8 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { MODEL_VERSION } from '../../world/helios-laws/model.js';
+import { benefitsForLaw } from '../../world/helios-laws/benefits.js';
+import { researchForLaw } from '../../world/helios-laws/research-evidence.js';
 
 const catalog = JSON.parse(readFileSync(join(process.cwd(), 'world/helios-laws/catalog.json'), 'utf8'));
 const source = JSON.parse(readFileSync(join(process.cwd(), 'world/helios-laws/provenance.json'), 'utf8'));
@@ -150,6 +153,85 @@ test('fractional recipes remain valid and editable after exponent-form URL repla
   await expect(page.locator('#year')).toHaveValue('3');
 });
 
+test('benefits and related evidence follow proposal content instead of matching note numbers', async ({ page }) => {
+  await openLab(page, '?law=HGA-042');
+  const expected = benefitsForLaw(law('HGA-042'));
+  await expect(page.locator('#law-benefits li')).toHaveText(expected.intendedBenefits);
+  await page.locator('.benefit-note-details > summary').click();
+  await expect(page.locator('#benefit-note-matches')).toContainText('Note 6');
+  await expect(page.locator('#benefit-note-matches')).not.toContainText('Note 42');
+  await expect(page.locator('#benefit-catalog-note')).toContainText('different numbering');
+  await expect(page.locator('#benefit-evidence-status')).toContainText('related');
+  await page.locator('.research-details > summary').click();
+  await expect(page.locator('#research-records .research-record')).toHaveCount(researchForLaw(law('HGA-042')).records.length);
+  for (const link of await page.locator('#research-records a').all()) expect(await link.getAttribute('href')).toMatch(/^https:\/\//);
+
+  const unreviewed = catalog.goals.find(item => researchForLaw(item).status === 'not-reviewed');
+  expect(unreviewed).toBeTruthy();
+  await selectLaw(page, unreviewed.id);
+  await expect(page.locator('#law-benefits li')).toHaveText(benefitsForLaw(unreviewed).intendedBenefits);
+  await expect(page.locator('#benefit-evidence-status')).toHaveText('Research not yet reviewed');
+  await expect(page.locator('#research-records .research-record')).toHaveCount(0);
+  await expect(page.locator('#research-records')).toContainText('not a substitute for evidence');
+});
+
+test('visible arithmetic verifies the full calculation and exported proof passes the independent CLI', async ({ page }, testInfo) => {
+  await openLab(page, '?law=HGA-012');
+  await expect(page.locator('#index-equation')).toContainText('= +8.4 index points');
+  await expect(page.locator('.default-calculation-note')).toContainText('not 100 independently estimated policy effects');
+  await page.locator('#verify-calculation').click();
+  await expect(page.locator('#computation-state')).toHaveAttribute('data-verified', 'true');
+  await expect(page.locator('#verification-checks .check-passed')).toHaveCount(5);
+  await expect(page.locator('#verification-status')).toContainText('all 11 yearly records');
+  const first = await downloadJSON(page, '#export-proof', testInfo, 'verified-default-index.json');
+  expect(first.computationVerification.passed).toBe(true);
+  expect(first.computationVerification.hashes.recorded).toBe(first.computationVerification.hashes.recomputed);
+  expect(first.benefitEvidence.benefits.lawId).toBe('HGA-012');
+  expect(first.benefitEvidence.research.conclusion).toBeTruthy();
+
+  await setRange(page, 'reach', 30);
+  await expect(page.locator('#index-equation')).toContainText('= +4.2 index points');
+  await expect(page.locator('#computation-state')).toHaveAttribute('data-verified', 'false');
+  await expect(page.locator('#export-proof')).toBeDisabled();
+  await page.locator('#verify-calculation').click();
+  await expect(page.locator('#computation-state')).toHaveAttribute('data-verified', 'true');
+  const changed = await downloadJSON(page, '#export-proof', testInfo, 'verified-changed-index.json');
+  expect(changed.result.assumptions.reach).toBe(30);
+  expect(changed.computationVerification.hashes.recorded).not.toBe(first.computationVerification.hashes.recorded);
+  const reportPath = testInfo.outputPath('verified-index-for-cli.json');
+  await writeFile(reportPath, JSON.stringify(changed));
+  const output = execFileSync('bun', ['scripts/verify-helios-law-report.js', reportPath], { cwd: process.cwd(), encoding: 'utf8', timeout: 30_000 });
+  await testInfo.attach('independent-cli-verification.txt', { body: output, contentType: 'text/plain' });
+});
+
+test('an in-flight verification cannot certify a changed recipe or another law', async ({ page }, testInfo) => {
+  await openLab(page, '?law=HGA-012');
+  let releaseSource, sourceRequested;
+  const sourceGate = new Promise(resolve => { releaseSource = resolve; });
+  const requested = new Promise(resolve => { sourceRequested = resolve; });
+  await page.route('**/world/helios-laws/catalog.json', async intercepted => {
+    sourceRequested();
+    await sourceGate;
+    await intercepted.continue();
+  });
+  await page.locator('#verify-calculation').click();
+  await requested;
+  await expect(page.locator('#verify-calculation')).toBeDisabled();
+  await setRange(page, 'reach', 30);
+  await expect(page.locator('#export-proof')).toBeDisabled();
+  await selectLaw(page, 'HGA-042');
+  await page.locator('#verify-calculation').click();
+  releaseSource();
+  await expect(page.locator('#computation-state')).toHaveAttribute('data-verified', 'true');
+  const selected = await downloadJSON(page, '#export-proof', testInfo, 'verified-after-law-switch.json');
+  expect(selected.law.id).toBe('HGA-042');
+  expect(selected.computationVerification.authority.lawId).toBe('HGA-042');
+  await selectLaw(page, 'HGA-012');
+  await expect(page.locator('#index-equation')).toContainText('= +4.2 index points');
+  await expect(page.locator('#computation-state')).toHaveAttribute('data-verified', 'false');
+  await expect(page.locator('#export-proof')).toBeDisabled();
+});
+
 test('share and export retain the exact proposal, assumptions, selected year and source versions', async ({ page }, testInfo) => {
   await openLab(page, '?law=HGA-051&years=12&reach=72.5&effect=17.5&rolloutYears=3.25&year=4');
   const before = await page.locator('.metrics').innerText();
@@ -262,6 +344,28 @@ test('real worker checkpoints scrub and export independently, and cancellation c
   for (const frame of behavior.receipt.frames) {
     expect(frame.edited.actors.map(actor => actor.id)).toEqual(frame.baseline.actors.map(actor => actor.id));
   }
+
+  await page.locator('#verify-behavior').click();
+  await expect(page.locator('#behavior-verification-state')).toHaveAttribute('data-verified', 'true', { timeout: 60_000 });
+  await expect(page.locator('#behavior-verification-status')).toContainText(`all ${last + 1} checkpoints`);
+  expect(workers.length).toBeGreaterThanOrEqual(2);
+  const replayed = await downloadJSON(page, '#export-behavior', testInfo, 'transit-replay-verified.json');
+  expect(replayed.verification.passed).toBe(true);
+  expect(replayed.verification.hashes.recorded).toBe(replayed.verification.hashes.recomputed);
+  expect(replayed.receipt).toEqual(behavior.receipt);
+  const replayPath = testInfo.outputPath('verified-behavior-for-cli.json');
+  await writeFile(replayPath, JSON.stringify(replayed));
+  const replayOutput = execFileSync('bun', ['scripts/verify-helios-law-report.js', replayPath, '--behavior'], { cwd: process.cwd(), encoding: 'utf8', timeout: 30_000 });
+  await testInfo.attach('independent-behavior-cli.txt', { body: replayOutput, contentType: 'text/plain' });
+
+  await page.evaluate(() => {
+    document.getElementById('verify-behavior').click();
+    document.getElementById('cancel-behavior').click();
+  });
+  await expect(page.locator('#behavior-status')).toContainText('Replay verification cancelled');
+  await expect(page.locator('#behavior-results')).toBeVisible();
+  await expect(page.locator('#behavior-verification-state')).toHaveAttribute('data-verified', 'false');
+  await expect.poll(() => page.workers().length).toBe(0);
 
   // Editing the separate illustrative index must not rewrite a completed actual-engine receipt.
   await page.getByRole('button', { name: 'No rollout', exact: true }).click();

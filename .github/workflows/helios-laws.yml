@@ -13,6 +13,7 @@ on:
       - 'package.json'
       - 'bun.lock'
       - 'test/helios-law*.test.js'
+      - 'scripts/verify-helios-law-report.js'
       - 'test/html-navigation.test.js'
       - 'test/universe-shell.test.js'
       - 'test/server.test.js'
@@ -33,6 +34,7 @@ on:
       - 'package.json'
       - 'bun.lock'
       - 'test/helios-law*.test.js'
+      - 'scripts/verify-helios-law-report.js'
       - 'test/html-navigation.test.js'
       - 'test/universe-shell.test.js'
       - 'test/server.test.js'
@@ -69,6 +71,9 @@ jobs:
           test/helios-law-model.test.js
           test/helios-law-dashboard.test.js
           test/helios-law-behavior-bridge.test.js
+          test/helios-law-benefits.test.js
+          test/helios-law-research-evidence.test.js
+          test/helios-law-computation-proof.test.js
           test/html-navigation.test.js
           test/universe-shell.test.js
           test/server.test.js
