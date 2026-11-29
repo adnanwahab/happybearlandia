@@ -1,0 +1,42 @@
+name: Citizen Lives
+
+on:
+  pull_request:
+    paths:
+      - 'world/population/**'
+      - 'world/citizen-lives.*'
+      - 'world/person-needs.*'
+      - 'world/resident-rules.js'
+      - 'world/universe/**'
+      - 'test/citizen-*'
+      - 'test/e2e/citizen-lives.e2e.js'
+      - 'package.json'
+      - '.github/workflows/citizen-lives.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Citizen behavior, paired replay and compatibility
+        run: bun test --timeout 60000 test/citizen-life.test.js test/citizen-lab.test.js test/citizen-life-view.test.js test/resident-rules-compatibility.test.js test/population-needs.test.js test/person-needs.test.js world/population/checkpoint.test.js
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+      - name: Citizen journey and narrow-screen verification
+        run: bunx playwright test --config test/citizen-lives.browser.config.js
+      - name: Retain evidence for the tested revision
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: citizen-lives-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore

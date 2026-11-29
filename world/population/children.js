@@ -1,3 +1,4 @@
+import {recordCitizenCare} from './citizen-life.js';
 import {householdMembers} from './household-members.js';
 import {houseActivityLabel,houseScreenActivity} from '../house/model.js';
 import {employmentCalendar,employmentWorkWindow} from './employment.js';
@@ -99,7 +100,11 @@ export function prepareChildrenInterval(model,start,minutes,effects){
    if(campWanted&&camp+weight<=c.summerCampCapacity*available&&budgets[h]>=campCost){k.campEnrollment[i]=1;camp+=weight;budgets[h]-=campCost;continue;}
    const hours=t.age<5?10:Math.max(0,1080-(t.end-t.base))/60,cost=hours*c.childcareHourlyCost*(1-c.childcareSubsidyFraction);
    const searching=p.age[guard]===1&&c.hiringRate>0;
-   if(hours>0&&(t.age<5||!t.summerBreak)&&t.age<c.childSupervisionAge&&(p.employed[guard]||searching)&&care+weight<=c.childcareCapacity*available&&budgets[h]>=cost){k.careEnrollment[i]=1;care+=weight;budgets[h]-=cost;}
+   const eligible=hours>0&&(t.age<5||!t.summerBreak)&&t.age<c.childSupervisionAge&&(p.employed[guard]||searching);
+   if(eligible){const capacity=care+weight<=c.childcareCapacity*available,affordable=budgets[h]>=cost,accepted=capacity&&affordable;
+    if(accepted){k.careEnrollment[i]=1;care+=weight;budgets[h]-=cost;}
+    recordCitizenCare(model,i,guard,{minute:start,accepted,dailyCost:cost,reason:accepted?'accepted':available<=0?'service':!capacity?'capacity':'affordability'});
+   }
   }
  }
  p.laborAvailability.fill(1);for(let h=0;h<hh.size.length;h++)k.guardianByHousehold[h]=guardianFor(model,h);

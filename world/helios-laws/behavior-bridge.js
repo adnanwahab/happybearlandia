@@ -1,5 +1,6 @@
 import { getLaw } from '../laws/catalog.js';
 import { pairedLawFrames } from '../laws/behavior-playback.js';
+import { validateResidentRules } from '../resident-rules.js';
 
 export const BEHAVIOR_BRIDGE_VERSION = 'hbl-helios-behavior-bridge.1.1.0';
 export const BEHAVIOR_RECEIPT_VERSION = 'hbl-helios-behavior-receipt.v2';
@@ -227,6 +228,8 @@ export function behaviorReceipt(result, suppliedMapping) {
     engine: result.engine, unit: mapping.unit,
     manifest: {
       modelVersion: result.manifest?.modelVersion, seed: result.manifest?.seed,
+      ...(result.engine === 'population' && own(result.manifest ?? {}, 'residentRules')
+        ? { residentRules: structuredClone(result.manifest.residentRules) } : {}),
       population: result.manifest?.population, implementationStrength: result.manifest?.implementationStrength,
       pairedInitialState: result.manifest?.pairedInitialState === true,
       start: pairs[0]?.time, end: pairs.at(-1)?.time, recordedCheckpoints: pairs.length,
@@ -262,6 +265,9 @@ function validateReceipt(receipt, mapping) {
     throw new Error('The receipt is missing a paired, versioned model manifest.');
   }
   validateRequest({ seed: manifest.seed, population: manifest.population, implementationStrength: manifest.implementationStrength }, mapping);
+  // Older receipts contain recorded observations without a rule manifest.
+  // Preserve their playback; validate explicitly recorded rules when available.
+  if (mapping.engine === 'population' && own(manifest, 'residentRules')) validateResidentRules(manifest.residentRules);
   if (local && (manifest.recipeVersion !== BEHAVIOR_RUN_VERSION
     || JSON.stringify(manifest.worldContext) !== JSON.stringify(WORLD_CONTEXT))) {
     throw new Error('The local receipt requires the exact versioned two-district recipe.');

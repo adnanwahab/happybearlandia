@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <style>@view-transition { navigation: auto; }</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Meet citizens with needs, wants, and memories. Compare how a childcare proposal changes their lives in HappyBearLandia.">
+  <title>Citizen Lives · HappyBearLandia</title>
+  <link rel="stylesheet" href="/world/universe/portal.css">
+  <script src="/world/universe/portal.js" defer></script>
+  <link rel="stylesheet" href="/world/person-needs.css">
+  <link rel="stylesheet" href="/world/population/citizen-life-view.css">
+  <link rel="stylesheet" href="/world/citizen-lives.css">
+  <script type="module" src="/world/citizen-lives.js"></script>
+</head>
+<body class="citizen-lab" data-citizen-lab>
+  <a class="skip-link" href="#experiment">Skip to experiment</a>
+  <header class="site-header">
+    <a class="brand" href="/"><span class="brand-bear" aria-hidden="true">🐻</span><span>HappyBearLandia<small>A world worth wondering about</small></span></a>
+    <nav aria-label="Main navigation"><a href="/world?living=1">Living World</a><a href="/world/future-machine.html">Future Machine</a></nav>
+  </header>
+  <main>
+    <header class="hero">
+      <div><p class="eyebrow">The citizen laboratory</p><h1>Citizen <span>Lives</span><span class="hero-spark" aria-hidden="true">✳</span></h1><p class="hero-copy">Needs. Wants. A memory of what happened.<br>Change a childcare policy. Meet the people whose days change with it.</p></div>
+      <aside class="hero-note"><span class="pair-icon" aria-hidden="true">A <i>+</i> B</span><strong>Two futures.<br>The same people.</strong><p>Each comparison begins with identical citizens, households, and history.</p></aside>
+    </header>
+
+    <div class="workspace" id="experiment">
+      <aside class="setup-panel" aria-labelledby="proposal-heading">
+        <div class="section-kicker">A first policy experiment</div><h2 id="proposal-heading">Make room for care.</h2><p>Explore childcare affordability and capacity, then follow the consequences.</p>
+        <form id="comparison-form">
+          <fieldset><legend>The starting city</legend>
+            <label for="population">Individual citizens</label><select name="population" id="population"><option value="100">100 citizens</option><option value="250" selected>250 citizens</option><option value="500">500 citizens</option><option value="1000">1,000 citizens</option><option value="5000">5,000 citizens</option></select>
+            <label for="seed">Population seed</label><input name="seed" id="seed" type="number" min="0" max="4294967295" step="1" value="42" required>
+          </fieldset>
+          <fieldset><legend><span class="arm-dot baseline-dot" aria-hidden="true"></span> A · Baseline</legend>
+            <div class="two-fields"><div><label for="baseline-cost">Care / hour</label><div class="input-unit"><span>$</span><input id="baseline-cost" name="baselineCost" type="number" min="0" max="100" step="0.5" value="8" required></div></div><div><label for="baseline-capacity">Care places</label><input id="baseline-capacity" name="baselineCapacity" type="number" min="0" max="10000000" step="1" value="12" required></div></div>
+            <label class="range-label" for="baseline-subsidy">Fee subsidy <output for="baseline-subsidy" id="baseline-subsidy-value">0%</output></label><input name="baselineSubsidy" id="baseline-subsidy" type="range" min="0" max="100" step="5" value="0">
+          </fieldset>
+          <fieldset class="proposal-fields"><legend><span class="arm-dot policy-dot" aria-hidden="true"></span> B · With your proposal</legend>
+            <div class="two-fields"><div><label for="policy-cost">Care / hour</label><div class="input-unit"><span>$</span><input id="policy-cost" name="policyCost" type="number" min="0" max="100" step="0.5" value="8" required></div></div><div><label for="policy-capacity">Care places</label><input id="policy-capacity" name="policyCapacity" type="number" min="0" max="10000000" step="1" value="24" required></div></div>
+            <label class="range-label" for="policy-subsidy">Fee subsidy <output for="policy-subsidy" id="policy-subsidy-value">75%</output></label><input name="policySubsidy" id="policy-subsidy" type="range" min="0" max="100" step="5" value="75">
+          </fieldset>
+          <button class="primary-button" id="compare-button" type="submit">Compare 1 day</button>
+          <p class="form-note" id="settings-note">Starts two fresh futures. Settings apply when you compare.</p>
+        </form>
+        <div class="mechanism-note"><span aria-hidden="true">✦</span><p>Lower fees can help families afford care. Available places, household budgets, and working hours still shape what happens.</p></div>
+      </aside>
+
+      <div class="results-column">
+        <section class="run-strip" aria-label="Simulation controls">
+          <div><p class="section-kicker">Your paired city</p><h2 id="run-heading">Let a day unfold.</h2><p id="population-summary">A fresh comparison is preparing.</p></div>
+          <div class="time-actions"><button type="button" id="advance-day" disabled>+1 day</button><button type="button" id="advance-week" disabled>+7 days</button><button type="button" id="cancel-run" class="cancel-button" hidden>Cancel</button></div>
+        </section>
+        <div class="status-area"><p id="run-status" role="status" aria-live="polite">Loading the citizen laboratory…</p><progress id="run-progress" aria-label="Comparison progress" hidden></progress><p id="run-error" role="alert" hidden></p></div>
+
+        <div id="run-output" hidden>
+          <section aria-labelledby="outcomes-heading"><div class="section-heading"><h2 id="outcomes-heading">How the days differ</h2><span class="comparison-caption">Proposal − baseline</span></div><div class="metric-grid" id="headline-metrics"></div></section>
+
+          <section class="chart-panel panel" aria-labelledby="timeline-heading">
+            <div class="section-heading"><div><p class="section-kicker">Recorded outcomes</p><h2 id="timeline-heading">Watch a difference emerge.</h2></div><label class="metric-picker">Show<select id="chart-metric" aria-label="Chart metric"></select></label></div>
+            <div class="chart-legend"><span><i class="baseline-dot"></i>Baseline</span><span><i class="policy-dot"></i>With proposal</span><span id="chart-unit"></span></div>
+            <div id="trend-chart" class="trend-chart"></div>
+            <div class="chart-scrubber"><label for="chart-day">Chart day <output id="chart-day-label">0</output></label><input id="chart-day" type="range" min="0" max="0" step="1" value="0"><p id="chart-reading"></p></div>
+            <details class="all-metrics"><summary>See all recorded outcome measures</summary><div class="table-scroll"><table><thead><tr><th scope="col">Measure</th><th scope="col">Baseline</th><th scope="col">Proposal</th><th scope="col">Difference</th></tr></thead><tbody id="metric-rows"></tbody></table></div></details>
+          </section>
+
+          <section class="distribution-panel" aria-labelledby="distribution-heading"><h2 id="distribution-heading">Look beyond the average.</h2><p id="distribution-summary"></p><div id="distribution-bar" class="distribution-bar" aria-hidden="true"></div><p class="small-note">Household savings compared at the same simulated time. This is one modeled outcome, not an overall wellbeing score.</p></section>
+
+          <section class="citizen-section" aria-labelledby="citizens-heading">
+            <div class="section-heading"><div><p class="section-kicker">Every record is a person in this model</p><h2 id="citizens-heading">Meet a citizen.</h2></div><span id="citizen-time" class="time-chip"></span></div>
+            <div class="citizen-layout">
+              <aside class="citizen-picker panel" aria-label="Find a citizen">
+                <form id="citizen-search-form"><label for="citizen-query">Citizen number or full ID</label><div class="search-row"><input id="citizen-query" autocomplete="off" placeholder="e.g. 42" aria-describedby="citizen-search-hint" required><button type="submit">Find</button></div><p id="citizen-search-hint" class="small-note">Numbers start at 0. Every citizen is inspectable.</p></form>
+                <div id="citizen-list" class="citizen-list" aria-label="Citizens in this page"></div>
+                <div class="pagination"><button id="previous-citizens" type="button" aria-label="Previous citizens">Previous</button><span id="citizen-page-label"></span><button id="next-citizens" type="button" aria-label="Next citizens">Next</button></div>
+              </aside>
+              <article class="citizen-detail panel" id="citizen-detail" aria-label="Selected citizen">
+                <header class="citizen-detail-header"><div class="citizen-avatar" aria-hidden="true">🐻</div><div><h3 id="citizen-name">Choose a citizen</h3><p id="citizen-description"></p><code id="citizen-id"></code></div></header>
+                <div class="arm-switch" role="group" aria-label="Citizen future"><button type="button" id="show-baseline" aria-pressed="false">A · Baseline</button><button type="button" id="show-policy" aria-pressed="true">B · With proposal</button></div>
+                <div id="citizen-differences" class="citizen-differences"></div>
+                <p id="citizen-activity" class="citizen-activity"></p>
+                <div id="citizen-needs"></div><div id="citizen-life"></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="checkpoint-panel panel" aria-labelledby="checkpoint-heading"><div><h2 id="checkpoint-heading">Keep this little world.</h2><p>Download both futures, their memories, and recorded results. Reopen the file to continue from this exact checkpoint.</p></div><button type="button" id="download-checkpoint">Download checkpoint</button></section>
+          <details class="model-notes panel"><summary>Model, assumptions, and performance</summary><div id="run-provenance"></div><ul id="run-assumptions"></ul><p>This first experiment runs the existing Population model in a worker. Full three-million-citizen execution and WebGPU acceleration remain future work. These are synthetic lives and modeled outcomes; human votes are collected separately.</p><p>Subsidy exposure records the modeled subsidy amount. The current Population model does not include a government funding ledger.</p></details>
+        </div>
+        <section class="open-checkpoint" aria-label="Open a saved comparison"><label for="checkpoint-file">Already have a world?<span>Open a Citizen Lives checkpoint</span></label><input id="checkpoint-file" type="file" accept=".json,application/json"><p class="small-note">A local file restores both futures. Maximum 64 MiB.</p></section>
+      </div>
+    </div>
+    <footer><span>Made of small decisions. Full of possible tomorrows.</span><a href="/">HappyBearLandia</a></footer>
+  </main>
+  <noscript><p class="noscript-message">Citizen Lives needs JavaScript to run the population worker and inspect citizens.</p></noscript>
+</body>
+</html>

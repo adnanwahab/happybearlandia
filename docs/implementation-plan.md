@@ -1,5 +1,34 @@
 # HappyBearLandia implementation plan
 
+## Citizen wants, memories, and childcare comparison — November 28, 2026
+
+Implemented on review branch `codex/citizen-wants-memories`. The existing World
+Population authority now has bounded, persistent citizen wants and consequential
+memories, plus a childcare comparison from the same initial population.
+The normal entry points are a new Citizen Lives dashboard and the Living World
+resident inspector. Reuse the existing needs, childcare, household accounting,
+clock, worker execution, and checkpoint codec.
+
+Acceptance: real outcomes change retained memories and subsequent eligible
+choices; every actual resident can be inspected; original needs remain visible;
+capacity and household budgets remain authoritative; no-policy paired runs agree;
+save/reopen continues the same identities, memory state, and clock; invalid saves
+fail clearly; the dashboard handles worker errors and narrow screens. Keep
+subsidy exposure separate from government expenditure because the Population
+model has no public funding ledger. Actual evidence is recorded in
+[the integrated review](reviews/CITIZEN-LIVES.md): 66 focused tests passed with
+one pre-existing browser-gated skip; 26 population/childcare tests passed; actual
+browser save/reopen and exact continued results passed. The additional family
+check has one independently reproduced base-branch failure. The focused CI browser
+workflow covers desktop, narrow screens, invalid imports, cancel and cached-page
+recovery, retaining evidence for its tested PR head.
+
+The existing 100,000-person model limit remains the full-model boundary. This
+slice does not establish a three-million-person behavioral benchmark, coordinated
+live-state sharding, or a WebGPU backend. Those require profiling the complete
+model and proving equivalent shared-resource allocation; represented population
+weights must never be described as additional individually simulated citizens.
+
 ## Helios 100-law impact dashboards — November 28, 2026
 
 Status: **implemented and locally verified on `codex/helios-law-impact-dashboard`**.

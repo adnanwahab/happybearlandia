@@ -1,3 +1,4 @@
+import {citizenActivityInfluence,recordCitizenChoice,recordCitizenActivity} from './citizen-life.js';
 import {activeResidentEncounter} from './resident-encounters.js';
 import {pedestrianRoute,pointOnPedestrianRoute} from './pedestrian-routes.js';
 import {beginTransportInterval,transportRead,observeTransportInterval,observeTransportDeparture} from './transport-experiment.js';
@@ -118,10 +119,11 @@ function chooseActivity(model,i,minute,effects){
  if(p.hunger[i]<threshold)alternatives[1].score+=1;
  if(p.energy[i]<threshold)alternatives[0].score+=1;
  if(p.fun[i]<threshold||p.social[i]<threshold)alternatives[2].score+=.7;
- for(const row of alternatives){const eventBonus=traditionActivityBonus(model,i,row.activity);if(eventBonus){row.components.neighborhoodTradition=eventBonus;row.score+=eventBonus;}row.destination=destinationFor(model,i,row.activity,effects);if(row.activity!==0){const service=effects[row.destination.district].services;row.components.serviceAccess=(service-1)*POPULATION_WEATHER_ASSUMPTIONS.serviceAccessUtilityWeight;row.score+=row.components.serviceAccess;if(service<=0){row.available=false;row.rejectedReason="SERVICE_ACCESS_UNAVAILABLE";}}const distance=Math.hypot(row.destination.x-p.x[i],row.destination.z-p.z[i])/1000;
+ for(const row of alternatives){if(model.citizenLife){const life=citizenActivityInfluence(model,i,row.activity);row.components.citizenWants=life.wants;row.components.citizenMemory=life.memory;row.score+=life.wants+life.memory;}const eventBonus=traditionActivityBonus(model,i,row.activity);if(eventBonus){row.components.neighborhoodTradition=eventBonus;row.score+=eventBonus;}row.destination=destinationFor(model,i,row.activity,effects);if(row.activity!==0){const service=effects[row.destination.district].services;row.components.serviceAccess=(service-1)*POPULATION_WEATHER_ASSUMPTIONS.serviceAccessUtilityWeight;row.score+=row.components.serviceAccess;if(service<=0){row.available=false;row.rejectedReason="SERVICE_ACCESS_UNAVAILABLE";}}const distance=Math.hypot(row.destination.x-p.x[i],row.destination.z-p.z[i])/1000;
    if(row.activity!==0&&distance/Math.max(1,c.walkingSpeedKmh)*60+15>schedule.until-minute){row.available=false;row.rejectedReason="Insufficient time before next mandatory schedule";}}
  const decision=seededChoice(alternatives,{draw:draw(model.seed,i,Math.floor(minute*1000),62),temperature:.18});
  const selected=alternatives.find(row=>row.id===decision.chosen)||alternatives[0];
+ recordCitizenChoice(model,i,selected.activity,minute,{wants:selected.components.citizenWants??0,memory:selected.components.citizenMemory??0});
  model.decisionCounts.ACTIVITY_CHOICE=(model.decisionCounts.ACTIVITY_CHOICE||0)+1;
  if(i%97===0||model.selectedIndex===i)recordTrace(model,"person",i,{tick:model.tick,minute,type:"ACTIVITY_CHOICE",inputs:{needs:{hunger:p.hunger[i],energy:p.energy[i],fun:p.fun[i],social:p.social[i]},availableMinutes:schedule.until-minute,resources,weather:structuredClone(weatherInput(model))},alternatives:decision.alternatives,chosen:selected.id,randomDraw:decision.randomDraw,reasonCodes:["SEEDED_UTILITY_CHOICE"],reason:"Need utilities, activity commitment, budget and next mandatory schedule"});
  if(selected.unusual&&model.journals){model.unusualDays??={};const day=Math.floor(minute/1440);if(model.unusualDays[i]!==day){model.unusualDays[i]=day;recordJournalMoment(model.journals,`${model.prefix}-p${i}`,`Resident ${i+1}`,minute,`I decided to break my usual routine and try ${selected.id==='RECREATION'?'a spontaneous outing':selected.id==='DINING'?'an unplanned meal out':'an unexpected shopping trip'}.`);}}
@@ -134,8 +136,9 @@ function applyInterval(model,i,activity,start,duration){
  recordCityTraditionInterval(model,i,activity,start,duration);
  if(model.journals)recordJournalInterval(model.journals,`${model.prefix}-p${i}`,`Resident ${i+1}`,houseActivityLabel(model,i,start)??populationJournalActivity(model,i,ACTIVITIES[activity],start),start,start+duration);
  recordFamilyActivityInterval(model,i,activity,start,duration);recordEmploymentInterval(model,i,activity,start,duration);
- const rates=personNeedEffects(model,i,{minute:start,activity}).needRates,means={};
- for(const key of["hunger","energy","fun","social",...Object.keys(BASIC_NEEDS)]){const before=p[key][i],rate=rates[key],after=clamp(before+rate*duration,0,100),active=rate===0?duration:Math.min(duration,Math.max(0,((rate>0?100:0)-before)/rate));means[key]=((before+(before+rate*active))/2*active+after*(duration-active))/duration;p[key][i]=after;}
+ const rates=personNeedEffects(model,i,{minute:start,activity}).needRates,means={};let positiveNeedGain=0;
+ for(const key of["hunger","energy","fun","social",...Object.keys(BASIC_NEEDS)]){const before=p[key][i],rate=rates[key],after=clamp(before+rate*duration,0,100),active=rate===0?duration:Math.min(duration,Math.max(0,((rate>0?100:0)-before)/rate));means[key]=((before+(before+rate*active))/2*active+after*(duration-active))/duration;if(key==="hunger"||key==="energy"||key==="fun"||key==="social")positiveNeedGain+=Math.max(0,after-before);p[key][i]=after;}
+ recordCitizenActivity(model,i,activity,start,duration,positiveNeedGain);
  model.activityMinutes[ACTIVITIES[activity]]=(model.activityMinutes[ACTIVITIES[activity]]||0)+duration;
  if(model.activityHistory)recordActivity(model.activityHistory,{id:`${model.prefix}-p${i}`,householdId:`${model.prefix}-h${p.household[i]}`,activity:ACTIVITIES[activity],startMinute:start,endMinute:start+duration,weight:model.weight,districtId:model.districts[p.current[i]].id,needs:means});
  recordHouseInterval(model,i,activity,start,duration);recordDateInterval(model,i,activity,start,duration);

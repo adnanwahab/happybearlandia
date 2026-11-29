@@ -4,10 +4,13 @@ export const PERSON_NEEDS = Object.freeze([
   { id: 'energy', label: 'Energy', icon: '☾', hint: 'Sleep and rest restore energy.' },
   { id: 'fun', label: 'Fun', icon: '★', hint: 'Recreation and enjoyable activities restore fun.' },
   { id: 'social', label: 'Connection', icon: '●', hint: 'Social activities restore connection.' },
+  { id: 'hygiene', label: 'Hygiene', icon: '◇', hint: 'Showering restores hygiene.', reportedOnly: true },
+  { id: 'bladder', label: 'Bathroom comfort', icon: '◡', hint: 'Bathroom visits restore available bladder capacity.', reportedOnly: true },
+  { id: 'comfort', label: 'Comfort', icon: '⌂', hint: 'Rest and a comfortable environment restore comfort.', reportedOnly: true },
 ]);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 export function personNeedRows(person) {
-  return PERSON_NEEDS.map(definition => {
+  return PERSON_NEEDS.filter(definition => !definition.reportedOnly || Object.hasOwn(person?.needs ?? {}, definition.id)).map(definition => {
     const raw = person?.needs?.[definition.id];
     const value = Number.isFinite(raw) ? Math.max(0, Math.min(100, raw)) : null;
     const rate = person?.needRates?.[definition.id];

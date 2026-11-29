@@ -1,0 +1,19 @@
+import { defineConfig } from '@playwright/test';
+import { createBrowserEnvironment } from './support/browser-environment.js';
+
+const app = createBrowserEnvironment({ name: 'citizen-lives', portEnv: 'HBL_CITIZEN_LIVES_BROWSER_PORT' });
+export default defineConfig({
+  globalSetup: './support/browser-global-setup.js',
+  metadata: { browserEnvironments: [app.descriptor] },
+  testDir: './e2e',
+  testMatch: 'citizen-lives.e2e.js',
+  workers: 1,
+  timeout: 120000,
+  expect: { timeout: 30000 },
+  use: { baseURL: app.baseURL, browserName: 'chromium', trace: 'retain-on-failure' },
+  webServer: {
+    command: 'bun --no-env-file run server.js', cwd: process.cwd(),
+    url: app.baseURL + '/api/health', reuseExistingServer: false,
+    timeout: 60000, env: app.serverEnv,
+  },
+});
