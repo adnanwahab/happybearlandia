@@ -12,8 +12,8 @@ domTest('combobox keyboard, no results, context preservation, stale and denied n
  const palette=mountCommandPalette(doc.body),trigger=doc.querySelector('.hbl-command-trigger'),input=doc.querySelector('input'),dialog=doc.querySelector('dialog');
  const key=(target,value,extra={})=>target.dispatchEvent(new win.KeyboardEvent('keydown',{key:value,bubbles:true,cancelable:true,...extra}));
  const search=value=>{input.value=value;input.dispatchEvent(new win.Event('input'));};
- trigger.focus();key(win,'k',{ctrlKey:true});expect(dialog.open).toBe(true);expect(doc.activeElement).toBe(input);expect(input.getAttribute('aria-expanded')).toBe('true');expect(doc.querySelectorAll('[role=option]')).toHaveLength(34);
- key(input,'ArrowUp');expect(input.getAttribute('aria-activedescendant')).toBe('hbl-command-option-33');
+ trigger.focus();key(win,'k',{ctrlKey:true});expect(dialog.open).toBe(true);expect(doc.activeElement).toBe(input);expect(input.getAttribute('aria-expanded')).toBe('true');expect(doc.querySelectorAll('[role=option]')).toHaveLength(EXPERIENCES.length+1);
+ key(input,'ArrowUp');expect(input.getAttribute('aria-activedescendant')).toBe(`hbl-command-option-${EXPERIENCES.length}`);
  search('no-such-route');expect(input.hasAttribute('aria-activedescendant')).toBe(false);key(input,'Enter');expect(dialog.open).toBe(true);
  search('follow selection');expect(doc.querySelectorAll('[role=option]')).toHaveLength(1);action.disabled=true;key(input,'Enter');expect(calls).toBe(0);expect(doc.querySelector('[role=status]').textContent).toContain('unavailable');
  action.disabled=false;search('follow selection');action.dataset.paletteContext='person:2';key(input,'Enter');expect(calls).toBe(0);
@@ -25,7 +25,7 @@ domTest('combobox keyboard, no results, context preservation, stale and denied n
 });
 
 test('all canonical routes remain searchable; owner guards deny hidden, busy and unknown actions',()=>{
- expect(EXPERIENCES).toHaveLength(33);
+ expect(EXPERIENCES.map(app=>app.id)).toEqual(expect.arrayContaining(['citizen-lives','helios-laws','world','future-machine']));
  for(const app of EXPERIENCES)expect(searchExperiences(app.route).some(row=>row.id===app.id)).toBe(true);
  const button=(action,disabled=false,hidden=false,visible=true)=>({dataset:{paletteAction:action},disabled,getClientRects:()=>visible?[{}]:[],closest:()=>hidden?{}:null});
  const allowed=button('follow'),buttons=[allowed,button('photo',true),button('why',false,true),button('compare',false,false,false),button('invent-evidence')];

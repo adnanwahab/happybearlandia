@@ -77,7 +77,7 @@ test('numeric legacy diagnostic seed matches original RNG initialization and is 
 });
 
 test('compatible older checkpoints keep earlier routing and spontaneous-social rules on restore',()=>{
- const p=make(),saved=serializePopulation(p);delete saved.residentRules;delete saved.pedestrianNetwork;delete saved.walkingRoutes;const old=restorePopulation(saved);expect(prepareResidentEncounters(old)).toBe(0);const walk=modeAlternatives(old,0,0,eventEffects(old,old.minute),[94,90]).find(row=>row.id==='walk');expect(walk.route.kind).toBe('district-straight-line approximation');
+ const p=make(),saved=serializePopulation(p);delete saved.residentRules;delete saved.citizenLife;delete saved.pedestrianNetwork;delete saved.walkingRoutes;const old=restorePopulation(saved);expect(prepareResidentEncounters(old)).toBe(0);const walk=modeAlternatives(old,0,0,eventEffects(old,old.minute),[94,90]).find(row=>row.id==='walk');expect(walk.route.kind).toBe('district-straight-line approximation');
  const l=legacy(),checkpoint=captureLegacyCheckpoint(l);delete checkpoint.world.residentRules;restoreLegacyCheckpoint(l,checkpoint);expect(advanceLegacyResidentEncounters(l)).toBe(0);expect(l.residentRules).toBeUndefined();
 });
 

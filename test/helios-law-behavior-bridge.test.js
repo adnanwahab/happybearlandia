@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { getLaw } from '../world/laws/catalog.js';
 import { compareLaw } from '../world/laws/comparison.js';
 import { createLawBehaviorHandler } from '../world/laws/behavior-api.js';
+import { POPULATION_RESIDENT_RULES } from '../world/resident-rules.js';
 import {
   behaviorMapping, behaviorRequest, behaviorRunOptions, behaviorWorldContext,
   behaviorReceipt, summarizeBehavior, BEHAVIOR_RECEIPT_VERSION, BEHAVIOR_POPULATION_MINUTES,
@@ -157,6 +158,28 @@ describe('source-bound Helios behavior bridge', () => {
     expect(travel.delta).toBe(result.selected.metrics.meanExperiencedTravelMinutes - result.baseline.metrics.meanExperiencedTravelMinutes);
     expect(travel.delta).not.toBe(0);
     expect(receipt.frames.some((_, index) => summarizeBehavior(receipt, mapping, index).changedCount > 0)).toBe(true);
+  }, 60000);
+
+  test('Population receipts retain actual resident rules while older recorded receipts still play back', async () => {
+    const { mapping, result, receipt } = await run('HGA-095', { population: 3 });
+    expect(result.manifest.residentRules).toEqual(POPULATION_RESIDENT_RULES);
+    expect(result.manifest.residentRules).toEqual(result.baseline.snapshot.residentRules);
+    expect(result.manifest.residentRules).not.toBe(result.baseline.snapshot.residentRules);
+    expect(receipt.manifest.residentRules).toEqual(result.manifest.residentRules);
+    expect(receipt.manifest.residentRules).not.toBe(result.manifest.residentRules);
+    const older = structuredClone(receipt);
+    delete older.manifest.residentRules;
+    expect(summarizeBehavior(older, mapping).metrics).toEqual(summarizeBehavior(receipt, mapping).metrics);
+    expect(summarizeBehavior(older, mapping).manifest).not.toHaveProperty('residentRules');
+    const legacy = structuredClone(receipt);
+    legacy.manifest.residentRules = { pedestrian: 'sidewalks.v1', encounters: 'resident-encounters.v1' };
+    expect(summarizeBehavior(legacy, mapping).manifest.residentRules).toEqual(legacy.manifest.residentRules);
+    const invalid = structuredClone(receipt);
+    invalid.manifest.residentRules.citizenLife = 'unsupported-version';
+    expect(() => summarizeBehavior(invalid, mapping)).toThrow('resident rules');
+    result.manifest.residentRules.citizenLife = 'unsupported-version';
+    expect(() => behaviorReceipt(result, mapping)).toThrow('resident rules');
+    expect(receipt.manifest.residentRules).toEqual(POPULATION_RESIDENT_RULES);
   }, 60000);
 
   test('local childcare ledger values are observed outputs while paid-leave outcomes remain unavailable', async () => {

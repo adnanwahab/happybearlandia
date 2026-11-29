@@ -1,14 +1,14 @@
 # World Population and House — ODD
 
-The model description follows the ODD (Overview, Design concepts, Details) protocol (Grimm et al. 2006, updated 2010 and 2020). See [scope and review rules](README.md). Reviewed against the repository sources on 2026-11-12; retain the checkout revision with any run.
+The model description follows the ODD (Overview, Design concepts, Details) protocol (Grimm et al. 2006, updated 2010 and 2020). See [scope and review rules](README.md). Citizen-life rules and the paired childcare experiment reviewed against the repository sources on 2026-11-28; retain the checkout revision with any run.
 
 ## 1. Purpose and patterns
 
-Explore synthetic daily activity, household constraints and social consequences. Patterns of commuting, unmet needs and budget stress are programmed outcomes; no empirical target fit is claimed. The [model card](../../world/population/MODEL_CARD.md) distinguishes diagnostic checks from validation.
+Explore synthetic daily activity, household constraints and social consequences. Patterns of commuting, unmet needs and budget stress are programmed outcomes; no empirical target fit is claimed. Versioned citizen wants and remembered outcomes make flexible choices inspectable. Citizen Lives compares childcare assumptions on two copies of the same initial population; it does not introduce an independent social model. The [model card](../../world/population/MODEL_CARD.md) distinguishes diagnostic checks from validation.
 
 ## 2. Entities, state variables and scales
 
-People have persistent prefixed IDs, age bands, employment, destinations, activity, travel time and needs in typed arrays; households own membership, income, rent, savings and vehicles. Districts and locations supply capacity and local coordinates. House interiors, objects, relationships, children and local firms share these people and household balances. Time is elapsed minutes (1440/day); represented population weight is separate from raw individuals. Monthly City IDs are unrelated.
+People have persistent prefixed IDs, age bands, employment, destinations, activity, travel time and needs in typed arrays; households own membership, income, rent, savings and vehicles. Fresh citizen-life-enabled runs add three persistent wants, eight retained memories and learned activity/care summaries per actual resident. These columns allocate 272 bytes per resident, excluding existing model state and object overhead. Districts and locations supply capacity and local coordinates. House interiors, objects, relationships, children and local firms share these people and household balances. Time is elapsed minutes (1440/day); represented population weight is separate from raw individuals. Monthly City IDs are unrelated.
 
 ## 3. Process overview and scheduling
 
@@ -16,7 +16,7 @@ In [stepPopulation](../../world/population/model.js), tick must increase and min
 
 ## 4. Design concepts
 
-Basic principles: bounded needs and constrained utility choices, with analyst coefficients. Emergence: activity, congestion, budgets and encounters arise from competing choices/capacities. Adaptation/objectives: people respond to needs, affordability and access, rather than optimizing lifetime welfare. Learning/prediction: no general learned policy or foresight; schedules and local alternatives are heuristics. Sensing: modeled district accessibility, available capacity and resident state. Interaction: shared jobs/housing, local firms, household actions and sparse relationship ties. Stochasticity: seeded generation and counter draws in contracts.js. Collectives: households and social groups, not an extra population. Observation: metrics, decision traces and activity/history buffers; retained records are incomplete histories.
+Basic principles: bounded needs and constrained utility choices, with analyst coefficients. Emergence: activity, congestion, budgets and encounters arise from competing choices/capacities. Adaptation/objectives: people respond to needs, affordability, access and bounded persistent goals, rather than optimizing lifetime welfare. Learning/prediction: citizen-life-enabled runs update simple exponential estimates from actual activity benefits and care allocations; no general learned policy or foresight is claimed. Schedules and local alternatives remain heuristics. Sensing: modeled district accessibility, available capacity and resident state. Interaction: shared jobs/housing, local firms, household actions and sparse relationship ties. Stochasticity: seeded generation and counter draws in contracts.js; citizen-life learning introduces no extra draws. Collectives: households and social groups, not an extra population. Observation: metrics, decision traces and activity/history buffers; retained records are incomplete histories.
 
 ## 5. Initialization
 
@@ -220,10 +220,112 @@ world/population/checkpoint.test.js`.
 
 
 The shared [resident-rule validator](../../world/resident-rules.js) accepts the
-known two-field manifest or absent/null older state, and rejects unknown or mixed
+known two-field manifest, its optional `citizenLife: 'citizen-life.v1'` extension,
+or absent/null older state, and rejects unknown or mixed
 versions before restore mutates resident state. Snapshots, previous-run and social
 network provenance, future recipes and their workers retain `residentRules`.
 Replay and future inspection honor the stored manifest; an older recipe without
 it uses prior rules. The runtime retains restored rules across explicit config
 resets, rather than changing assumptions silently. `resident-rules-compatibility.test.js`
 checks atomic unknown-version failure and matching old/new future replay results.
+
+### Persistent citizen wants and memories — citizen-life.v1
+
+Population law-comparison manifests also retain the actual `residentRules` from
+their final snapshot. Helios's bounded behavior receipts preserve and validate
+that optional metadata. Older receipts without it remain readable as recorded
+playback; absence does not infer current rules or establish exact rerun provenance.
+This projection changes no behavioral rule, seed, clock or receipt frame.
+
+[citizen-life.js](../../world/population/citizen-life.js) shares Population IDs,
+the minute clock, needs and household ledger. It initializes after the existing
+population, child and employment setup, only when the recorded resident-rule
+manifest enables it. Older manifests keep their original behavior and expose
+unavailable citizen-life history; no past is generated on inspection. Appended
+children receive new aligned columns beginning at their actual creation minute.
+Saved typed columns and manifest must agree; malformed or mismatched state rejects.
+
+Adults receive an essential-savings target equal to initial monthly rent + 330 +
+household size × 140 illustrative USD. Children receive a play target of 75 fun
+points. Everyone receives a connection target of 70 social points. Adults in
+households with children receive a care goal; others receive a 75-point energy
+goal. These are persistent synthetic targets, not clinical or empirical needs.
+Care progress is enrolled supervised-age children divided by supervised-age
+household children; no such children means satisfied. A newly appended child
+gives adult household members a care goal. Progress reads current authoritative
+state without mutating it; savings remain household money.
+
+Before activity execution, the existing child allocator records eligible care
+acceptance or rejection and its capacity, affordability or service reason. An
+identical child/day/outcome/reason is deduplicated; a changed outcome can be
+recorded. The assumed daily fee is retained separately from actual attendance
+charges. Guardian care reliability starts at .5 and updates as .75 × old + .25 ×
+acceptance (1 or 0); it is unavailable in the inspector before an observation.
+
+After need integration commits an interval, the first positive experience of
+each of HOME, DINING, RECREATION and SHOPPING becomes memorable after at least
+30 accumulated minutes of that activity during a modeled day. Its positive
+hunger, energy, fun and social gains are summed. The learned benefit is .75 ×
+old + .25 × clamp(gain / committed minutes, 0, 1). At most one activity memory
+per activity/day is written. The eight-entry circular buffer evicts old episodes
+while retaining sequence/coverage counts and learned summaries. No prose is
+stored for every citizen and no unobserved events are reconstructed.
+
+Flexible activity utility adds up to −.16 for dining/shopping when essential
+savings are unmet; up to +.12 for each applicable connection/rest/play goal;
+.3 × learned benefit for that activity; and, after a care observation, up to
+.12 × (1 − care reliability) for time at home. These declared game coefficients
+do not override mandatory schedules, travel time, service availability or
+affordability. Care memories influence flexible home time, not care eligibility,
+provider choice or allocation priority. The inspector labels the last flexible
+choice and its recorded minute; it does not attribute a current mandatory
+activity to an older decision. Exact replay preserves the existing seed,
+manifest, full state, inputs, commands and outer step partition.
+
+The [read contract](../../world/population/DATA_FORMATS.md#citizen-life-read-projection)
+specifies selected-only worker refresh and missing history. Verify with
+`bun test test/citizen-life.test.js test/resident-rules-compatibility.test.js
+world/population/checkpoint.test.js`.
+
+### Citizen Lives paired childcare experiment — citizen-lab.v1
+
+[citizen-lab.js](../../world/population/citizen-lab.js) generates one synthetic
+two-district scenario (`citizen-lab-city.v1`) at minute zero, clones its complete
+typed state into two arms, then changes only proposal childcare subsidy fraction,
+hourly fee and capacity. Each district has population-sized housing/job capacity,
+specified homes/work/care/school/park coordinates, transit .75 and service 1.
+Rent assumptions are 1,400 and 1,100 USD/month; median income is 48,000 USD/year
+and initial savings use .5 buffer months. These are scenario inputs, not real
+neighborhood observations. Other generator defaults remain pinned by the model
+version and normalized saved configuration. Journals are disabled in this lab;
+citizen memories remain enabled.
+
+The default has 250 actual people, weight one, seed 42, an 8 USD/hour fee, and
+baseline 0% subsidy / 12 care places versus proposal 75% subsidy / 24 places.
+Capacity becomes available immediately; construction, staffing expansion and
+eligibility reform are absent. Allocation and attended charges retain the
+existing child/employment/household authorities. Subsidy is accrued exposure,
+not funded public expenditure. Identical policy settings preserve full equality.
+
+One module worker owns both arms. It advances each with fixed 30-minute outer
+steps, records initial and completed-day metrics, and yields between days.
+Limits are 10–5,000 actual residents, 1–7 days per advance, at most 30 days and
+3,000,000 outer resident-steps across both arms. Thus a 5,000-person run admits
+six days. This computational budget is not a three-million-resident backend.
+Household savings/fees use actual USD, care uses child-hours, work loss uses
+adult-hours, need means use 0–100 points, and unmet-needs counts mean any of seven
+needs below the declared 35-point threshold. Household savings distribution uses
+paired household IDs with a 0.01 USD unchanged tolerance; it is not a vote.
+
+Snapshots inspect either current citizen by shared ID/index and never advance
+time. Chart history contains recorded daily aggregate metrics, not historical
+person snapshots. Checkpoints retain the initial graph, both current graphs,
+daily observations, recipe, versions, selection and clock. Import checks size
+(64 MiB), versions, integrity, identity, column shape, configuration, Population
+invariants and initial/final observations before replacing the active experiment.
+Checksums diagnose corruption; they are not authentication. Intermediate saved
+observations are not independently replayed during import. Cancellation discards
+an unfinished batch and restores the previous completed checkpoint. See
+[Citizen Lives](../citizen-lives.md) and the
+[review evidence](../reviews/CITIZEN-LIVES.md). Verify with
+`bun test --timeout 60000 test/citizen-lab.test.js` and the focused browser journey.

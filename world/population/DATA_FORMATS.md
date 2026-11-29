@@ -229,3 +229,51 @@ decorative projections of synthetic model outputs; no observed resident sources,
 probabilities, causal effects or empirical representativeness are supplied.
 Missing Canvas2D retains textual IDs/inspection. Destruction cancels animation,
 removes the panel and releases retained snapshots; it allocates no GPU resources.
+
+## Citizen life read projection
+
+Fresh Population runs pin `residentRules.citizenLife = 'citizen-life.v1'` and keep
+typed state under `model.citizenLife`. `inspectPerson(...).citizenLife` projects
+that state using the same person ID and modeled minute. It returns:
+
+| Field | Meaning |
+| --- | --- |
+| `schemaVersion`, `available` | Known projection version and whether the saved run enabled these rules |
+| `wants` | Three persistent goal IDs, labels, current priorities, 0–1 progress, status and reason |
+| `memories` | Up to eight newest actual modeled experiences, with stable sequence ID, minute, kind, detail, related person ID and value |
+| `learned` | Care reliability (null before any guardian application), observation count and bounded activity-benefit estimates |
+| `explanation` | Recorded last flexible choice, its minute and the contributions from wants and memories; it may precede the current activity |
+| `coverage` | Recording start/current minute, retained/total event counts and capacity |
+
+No narrative strings are retained per citizen. Inspection creates display text
+from retained records without draws, time advancement or learned-state changes.
+Absent history is unavailable, including older checkpoints whose manifests lack
+the extension. No backfill or fabricated prehistory is generated. New family
+members begin recording at their actual append minute. State/manifest mismatch,
+unknown versions or misaligned typed columns reject at restore.
+
+Ordinary worker snapshots add only `selectedCitizenLife: { personId, life }` for
+the currently selected person, otherwise null. Visible-agent rows do not expand
+every person's memories. The normal World inspector merges this projection by
+exact person ID on each accepted frame; unrelated selections cannot overwrite it.
+The existing four need meters remain for Legacy; Population additionally reports
+hygiene, bladder and comfort when those fields are present.
+
+The separate Citizen Lives page uses `citizen-lab.snapshot.v1` from the same
+Population authority, with two arms cloned from one initial graph. It carries
+versioned recipe/options, matching IDs, minute/day, metric units, daily recorded
+timeline, actual/represented counts, paginated citizens, selected current person
+records, household differences and assumptions. Daily chart observations do not
+provide historical person snapshots. Selection is saved separately from model
+state. `citizen-lab.worker.js` serializes create/advance/inspect/export/restore
+requests and never lets UI rendering advance the model.
+
+The paired `citizen-lab.checkpoint.v1` file uses the existing typed graph codec,
+retains both arms plus initial state and daily observations, and caps UTF-8 JSON
+at 64 MiB. Import validates versions, rules, identities, clocks, configurations,
+typed columns and invariants before replacing a run. Noncryptographic checksums
+are corruption diagnostics, not trusted signatures. Intermediate saved daily
+observations are not independently replayed during import. See
+[the model description](../../docs/models/population.md#persistent-citizen-wants-and-memories--citizen-lifev1)
+and [Citizen Lives usage](../../docs/citizen-lives.md) for coefficients, execution
+bounds, exact continuation requirements and remaining scale work.

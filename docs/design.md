@@ -60,6 +60,22 @@ The guided Riverside Bakery mystery starts in 2046. A visitor works backward fro
 
 ## Living City roadmap
 
+### Citizen Lives
+
+Every new Population resident has bounded active wants, remembered experiences,
+and learned preferences on the same clock as their existing needs and household.
+The inspector explains which recorded experiences influence eligible choices.
+Opening an inspector must not advance the clock or create a remembered event.
+Older checkpoints and recipes keep their recorded resident rules.
+
+The first policy journey compares childcare subsidy, fees, and capacity from one
+common starting population. A visitor follows the same citizen in each arm,
+advances recorded days, inspects needs/wants/memories, and exports or reopens the
+full paired state. Show actual resident counts, units, household distributions,
+and subsidy exposure. This Population model does not settle a government subsidy
+budget. A future three-million-person backend must preserve these contracts and
+demonstrate resource allocation and replay equivalence before being advertised.
+
 The first quest follows a Riverside resident’s commute. Visit the home, inspect the route, propose a supported transit improvement, run 100 paired samples, and revisit the same resident in a selected pair. Show both travel and budget effects. A share link reopens that pair using the recorded recipe version.
 
 | Feature | Intended behavior |

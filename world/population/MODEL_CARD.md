@@ -8,6 +8,19 @@ This module presents exploratory synthetic model outputs. It does not claim empi
 | Travel mode | Recorded alternatives and mode components in decisionTrace | Mapped sidewalk walk paths when connected; other modes and missing maps use declared approximations; inspect-only alternatives are distinguished from recorded decisions |
 | Housing search | Household affordability, savings, capacity and utility decisions | District capacities rather than individual leases; displacement risk is not a verified displacement |
 | Employment and economy | population/economy.js and behavior.js | Simplified demand and job capacity, not a validated labor market |
+| Persistent wants and memory | population/citizen-life.js; actual care allocations and committed activity update bounded records and utility contributions | Three goals and eight retained episodes per actual citizen; synthetic learning coefficients, no invented prehistory or general intelligence |
+
+Citizen Lives (`/world/citizen-lives.html`) compares two complete initial-state
+clones with different childcare fee, subsidy and capacity assumptions. Both arms
+use the existing Population model, identities and fixed 30-minute outer steps.
+The page reports attended care, household fees, subsidy exposure, work time and
+needs with explicit units and paired household differences. Subsidy exposure
+still has no public funding ledger. A saved chart contains daily aggregate
+observations, while the person inspector reads the current day. The experiment
+uses one CPU worker and bounded 10–5,000-person scenarios; it does not implement
+three-million-person execution, live resident sharding or WebGPU citizen kernels.
+See [Citizen Lives](../../docs/citizen-lives.md) and the
+[Population ODD](../../docs/models/population.md) for limits and learning rules.
 
 The coefficient registry in world/behavior/coefficients/registry.js labels its values analyst-assumption, confidence low. Calibration dataset, date, error metrics and calibrated ranges are null. A registered coefficient is not evidence of its use in a runtime equation. Consult recorded components and active coefficient references. Parameter min/max bounds are engineering limits, not empirically supported domains.
 

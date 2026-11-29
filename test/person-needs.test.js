@@ -42,3 +42,11 @@ test('UI holds when paused, clamps extreme input, exposes missing meters and esc
   expect(html).not.toContain('<img');
   expect(person).toEqual(original);
 });
+
+test('Population exposes all seven reported needs while Legacy keeps its four supported meters',()=>{
+  const needs={hunger:20,energy:40,fun:60,social:80};
+  expect(personNeedRows({needs}).map(row=>row.id)).toEqual(['hunger','energy','fun','social']);
+  const population={needs:{...needs,hygiene:55,bladder:35,comfort:90}};
+  expect(personNeedRows(population).map(row=>row.id)).toEqual(['hunger','energy','fun','social','hygiene','bladder','comfort']);
+  expect((personNeedsMarkup(population).match(/role="meter"/g)??[]).length).toBe(7);
+});
