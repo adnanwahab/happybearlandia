@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { MODEL_VERSION } from '../../world/helios-laws/model.js';
 
-const catalog = JSON.parse(readFileSync(new URL('../../world/helios-laws/catalog.json', import.meta.url), 'utf8'));
-const source = JSON.parse(readFileSync(new URL('../../world/helios-laws/provenance.json', import.meta.url), 'utf8'));
+const catalog = JSON.parse(readFileSync(join(process.cwd(), 'world/helios-laws/catalog.json'), 'utf8'));
+const source = JSON.parse(readFileSync(join(process.cwd(), 'world/helios-laws/provenance.json'), 'utf8'));
 const route = '/world/helios-laws/';
 const law = id => catalog.goals.find(item => item.id === id);
 const browserErrors = new WeakMap();

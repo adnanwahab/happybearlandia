@@ -1,8 +1,14 @@
 # Helios Law Lab review record
 
 Date: November 28, 2026. Branch: `codex/helios-law-impact-dashboard`.
-Status: integrated and locally verified; dedicated browser CI and human review
-pending. No merge or production deployment is included.
+Status: integrated and locally verified. [PR #572](https://github.com/adnanwahab/happybearlandia/pull/572)
+tracks current CI results and human review. No merge or production deployment
+is included.
+
+GitHub subsequently recorded PR #572 as merged. Follow-up
+[PR #573](https://github.com/adnanwahab/happybearlandia/pull/573) carries the
+browser-harness correction and native homepage-transition integration. The
+assistant did not initiate the merge or production deployment.
 
 ## Request and delivered slice
 
@@ -120,8 +126,22 @@ the inspected console errors; no application exception was observed.
 JSON downloads, malformed version recovery, mobile focus, actual workers,
 cancellation and stale-result prevention. The dedicated GitHub workflow checks
 out the exact PR head and uploads screenshots, exports, failure traces and
-`tested-source.json` as a commit-labeled artifact. This suite has not yet been
-executed in CI at the time of this record. Generated evidence is not committed.
+`tested-source.json` as a commit-labeled artifact. Execution status and exact-head
+artifacts are tracked on the PR. Generated evidence is not committed.
+
+The first CI attempt passed all 45 contract tests but exposed a test-harness
+module-loading issue before the browser suite started. The config and fixture
+reads now follow the repository's root-invoked CommonJS-compatible conventions;
+Playwright test discovery verifies all ten journeys load.
+
+The next exact-head run passed nine of ten browser journeys, including the real
+worker, exports, share/reopen, mobile and error recovery. The homepage entry
+itself worked, but its strict page-exception check exposed a native transition
+rejection: the homepage opts in before navigation and the new destination did
+not. The Helios page now includes the existing portal stylesheet/script and
+early opt-in, preserving reduced-motion and cancellation handling without
+filtering or suppressing the regression assertion. The follow-up CI verifies
+the complete journey again.
 
 ## Remaining work and practical limits
 
