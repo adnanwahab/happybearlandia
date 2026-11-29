@@ -8,6 +8,13 @@ Review branch: `codex/citizen-wants-memories`, originally based on
 Both homepage entries, all registered experiences, existing scripts and planning
 sections are preserved. The new page follows the shared native transition setup.
 
+[PR #574](https://github.com/adnanwahab/happybearlandia/pull/574) contains this
+slice. Citizen Lives [CI run 46205526136](https://github.com/adnanwahab/happybearlandia/actions/runs/46205526136)
+passed its behavior/compatibility step and all three Chromium journeys at head
+`32981f02147b0c5baa5c45aed5d2314812355a0f`. Browser reporting also retains a full
+HTML report so attached desktop/mobile screenshots remain inspectable artifacts.
+Subsequent head status and wider integration checks are recorded on the PR.
+
 The first complete slice adds three persistent wants and eight retained memories
 to every actual citizen in fresh World Population runs, displays all seven
 existing needs, and uses remembered outcomes in later flexible choices. The

@@ -7,6 +7,11 @@ export default defineConfig({
   metadata: { browserEnvironments: [app.descriptor] },
   testDir: './e2e',
   testMatch: 'citizen-lives.e2e.js',
+  outputDir: 'test-results/citizen-lives',
+  reporter: [
+    ['list'],
+    ['html', { outputFolder: 'playwright-report/citizen-lives', open: 'never' }],
+  ],
   workers: 1,
   timeout: 120000,
   expect: { timeout: 30000 },

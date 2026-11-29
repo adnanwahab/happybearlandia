@@ -2,7 +2,8 @@
 
 ## Citizen wants, memories, and childcare comparison — November 28, 2026
 
-Implemented on review branch `codex/citizen-wants-memories`. The existing World
+Implemented in [PR #574](https://github.com/adnanwahab/happybearlandia/pull/574)
+on review branch `codex/citizen-wants-memories`. The existing World
 Population authority now has bounded, persistent citizen wants and consequential
 memories, plus a childcare comparison from the same initial population.
 The normal entry points are a new Citizen Lives dashboard and the Living World
