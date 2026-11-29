@@ -2,8 +2,9 @@
 
 ## Helios benefits and computation evidence — November 28, 2026
 
-Status: **implemented and locally verified on `codex/helios-benefits-evidence`;
-exact-head browser CI pending**. See [the review record](reviews/HELIOS-BENEFITS-PROOF.md).
+Status: **implemented and locally verified on `codex/helios-benefits-evidence`**.
+[PR #575](https://github.com/adnanwahab/happybearlandia/pull/575) tracks exact-head
+CI evidence and human review. See [the review record](reviews/HELIOS-BENEFITS-PROOF.md).
 
 Show intended benefits for every pinned canonical proposal, with explicit
 content-based associations to the user's differently numbered benefit notes.

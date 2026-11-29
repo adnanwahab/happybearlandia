@@ -7,6 +7,10 @@ them, and make it possible to check whether the repeated ±8.4-point result is
 actually computed. Work starts from main `2aab4a08e9d0df9d36e4674c9d18b15f01536ee1`
 on coordinator branch `codex/helios-benefits-evidence`.
 
+[PR #575](https://github.com/adnanwahab/happybearlandia/pull/575) contains this
+integrated slice and its exact-head CI evidence. Human review, merge and
+authorized release remain separate.
+
 The coordinator owns the page, browser tests, workflow, shared plan and
 integration. Three isolated workers supplied the source-bound benefit catalog,
 related research inventory, and computation/replay verifier. Their changes are
