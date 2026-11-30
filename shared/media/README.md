@@ -100,7 +100,9 @@ No links are intercepted, no history entries or context IDs are rewritten.
 
 Reduced motion is OS reduction OR the existing local `reduce` preference; a
 local setting cannot override an OS reduction. Live changes skip active adapter
-transitions. Root captures, migrated feedback/reveal and homepage hue animation
+transitions. The cross-document navigation rule uses the same initial and live
+preference, so mounting the motion layer cannot re-enable capture after the
+portal has opted out. Root captures, migrated feedback/reveal and homepage hue animation
 are suppressed; essential updates and simulation clocks continue. Full-document
 transitions cannot promise programmatic focus continuity across documents;
 native browser navigation semantics apply. Local adapter focus is opt-in.

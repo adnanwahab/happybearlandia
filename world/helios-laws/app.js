@@ -1,6 +1,8 @@
 import { MODEL_VERSION, DEFAULT_ASSUMPTIONS, simulateLaw, normalizeAssumptions } from './model.js';
 import { readRecipe, writeRecipe, makeReport } from './recipe.js';
 import { mountBehaviorPanel, mappingForLaw } from './behavior-ui.js';
+import { mountBenefitsPanel } from './benefits-ui.js';
+import { mountComputationPanel } from './proof-ui.js';
 
 const $ = id => document.getElementById(id);
 const number = (value, digits = 1) => Number(value).toLocaleString('en-US', { maximumFractionDigits: digits, minimumFractionDigits: digits });
@@ -10,7 +12,7 @@ const fields = Object.keys(DEFAULT_ASSUMPTIONS);
 const categoryNames = ['Economic security', 'Housing & cities', 'Health & care', 'Education & development', 'Work & time', 'Community & belonging', 'Justice & dignity', 'Democracy & government', 'Technology & freedom', 'Nature & resilience'];
 const state = { laws: [], source: null, categories: [], selected: null, settings: new Map(), results: new Map(), year: 10, playing: null };
 const svgNS = 'http://www.w3.org/2000/svg';
-let behaviorPanel = null;
+let behaviorPanel = null, benefitsPanel = null, computationPanel = null;
 
 function text(id, value) { $(id).textContent = value; }
 function announce(message) { text('status', message); }
@@ -50,6 +52,7 @@ function updateURL(push = false) {
 function showError(error) {
   stopPlayback();
   behaviorPanel?.cancel();
+  computationPanel?.cancel();
   text('error-message', `Unable to open this scenario: ${error.message}`);
   $('error').hidden = false;
   $('workspace').hidden = true;
@@ -73,7 +76,7 @@ function renderCatalog() {
     const result = state.results.get(law.id);
     if (result) {
       const delta = result.final.delta;
-      const badge = element('span', `card-result${result.assumptions.effect < 0 ? ' adverse' : ''}`, `${signed(delta)} index`);
+      const badge = element('span', `card-result${result.assumptions.effect < 0 ? ' adverse' : ''}`, `Assumed ${signed(delta)}`);
       badge.title = `Year ${result.assumptions.years}; ${result.spec.metric}. Indices are not comparable across different measures.`;
       top.append(badge);
     }
@@ -147,7 +150,7 @@ function renderDetail({ syncForm = true } = {}) {
   text('law-safeguards', law.risksAndSafeguards);
   text('shared-goal-title', `Shared goal: “${law.title}”`);
   const movement = Math.abs(point.delta) < .000001 ? 'stays at 100' : `${point.delta > 0 ? 'rises' : 'falls'} from 100 to ${number(point.scenario)}`;
-  text('change-story', `By year ${point.year}, “${result.spec.metric}” ${movement} in this scenario. The difference from a world with no new implementation is ${signed(point.delta)} index points, with ${number(point.adoption)}% of the eligible target group reached.`);
+  text('change-story', `At year ${point.year}, the index for “${result.spec.metric}” ${movement} under the selected assumptions. The calculated change is ${signed(point.delta)} index points, using ${number(point.adoption)}% assumed coverage. This is not a measured effect on residents.`);
   metricValue('metric-scenario', number(point.scenario), 'index');
   metricValue('metric-delta', signed(point.delta), 'points', a.effect < 0 && point.adoption > 0);
   metricValue('metric-adoption', number(point.adoption), '%');
@@ -161,7 +164,7 @@ function renderDetail({ syncForm = true } = {}) {
   $('year').max = a.years;
   $('year').value = point.year;
   text('year-value', point.year);
-  text('range-description', `At year ${point.year}, varying the assumed effect by ±${number(a.sensitivity, 0)} percentage points gives indices ${number(point.low)}–${number(point.high)}. Effects are bounded to −50%…50%. This is parameter sensitivity, not forecast confidence.`);
+  text('range-description', `At year ${point.year}, varying the assumed effect by ±${inputNumber(a.sensitivity)} percentage points gives indices ${number(point.low)}–${number(point.high)}. Effects are bounded to −50%…50%. This is parameter sensitivity, not forecast confidence.`);
   renderChart(result, point);
   const rows = document.createDocumentFragment();
   for (const p of result.points) {
@@ -173,13 +176,32 @@ function renderDetail({ syncForm = true } = {}) {
   renderTiles('scenario-tiles', point.adoption);
   text('coverage-label', `${number(point.adoption)}% coverage`);
   const fullCoverage = a.reach * a.capacity / 100;
-  text('mechanism-story', `${number(a.reach, 0)}% target reach × ${number(a.capacity, 0)}% delivery capacity makes ${number(fullCoverage)}% the eventual coverage. Rollout begins after ${number(a.delayYears)} years and takes ${number(a.rolloutYears)} years. At year ${point.year}, coverage is ${number(point.adoption)}%.`);
+  text('mechanism-story', `${inputNumber(a.reach)}% target reach × ${inputNumber(a.capacity)}% delivery capacity makes ${inputNumber(fullCoverage)}% the eventual coverage. Rollout begins after ${inputNumber(a.delayYears)} years and takes ${inputNumber(a.rolloutYears)} years. At year ${point.year}, coverage is ${inputNumber(point.adoption)}%.`);
   text('source-identity', `${law.sourceProposalId} / ${law.id}, editorial version ${law.initialVersion}. The source describes a draft goal, not an enacted law or verified agreement.`);
   const measures = law.suggestedMeasures.map((measure, i) => element('li', '', `${measure} — ${i === 0 ? 'explored as an index' : 'not modeled'}`));
   $('other-measures').replaceChildren(...measures);
   $('law-source').href = state.source.sourceUrl;
   text('model-version', MODEL_VERSION);
   text('catalog-revision', `${state.source.commit.slice(0, 12)} · ${state.source.retrievedAt}`);
+  benefitsPanel?.select(law);
+  computationPanel?.select({ law, result, source: state.source, year: point.year });
+}
+
+function exportCurrentReport() {
+  const report = makeReport(currentLaw(), currentResult(), state.source, state.year);
+  const behavior = behaviorPanel?.report();
+  const benefitEvidence = benefitsPanel?.report();
+  const verification = computationPanel?.report();
+  if (behavior) report.recordedBehavior = behavior;
+  if (benefitEvidence) report.benefitEvidence = benefitEvidence;
+  if (verification) report.computationVerification = verification;
+  report.scenarioUrl = scenarioURL().href;
+  const blob = new Blob([`${JSON.stringify(report, null, 2)}\n`], { type: 'application/json' });
+  const url = URL.createObjectURL(blob), link = element('a');
+  link.href = url; link.download = `${currentLaw().sourceProposalId}-year-${state.year}-scenario.json`;
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  announce('Exported the selected law, intended benefits, research sources, inputs, complete results and available verification records.');
 }
 
 function stopPlayback() {
@@ -267,18 +289,7 @@ function bindEvents() {
     try { await navigator.clipboard.writeText($('share-url').value); text('share-feedback', 'Copied. This link reopens this exact scenario.'); }
     catch { $('share-url').focus(); $('share-url').select(); text('share-feedback', 'Select and copy the URL above; clipboard access is unavailable.'); }
   });
-  $('export').addEventListener('click', () => {
-    const report = makeReport(currentLaw(), currentResult(), state.source, state.year);
-    const behavior = behaviorPanel?.report();
-    if (behavior) report.recordedBehavior = behavior;
-    report.scenarioUrl = scenarioURL().href;
-    const blob = new Blob([`${JSON.stringify(report, null, 2)}\n`], { type: 'application/json' });
-    const url = URL.createObjectURL(blob), link = element('a');
-    link.href = url; link.download = `${currentLaw().sourceProposalId}-year-${state.year}-scenario.json`;
-    document.body.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    announce('Exported the selected law, full timeline, source revision, model version, assumptions and limitations.');
-  });
+  $('export').addEventListener('click', exportCurrentReport);
   $('reset-link').addEventListener('click', () => { location.href = '/world/helios-laws/'; });
   window.addEventListener('popstate', () => {
     try {
@@ -305,6 +316,8 @@ async function load() {
     if (hash !== source.sha256) throw new Error('The catalog content differs from its pinned source hash.');
   }
   state.laws = catalog.goals; state.categories = catalog.categories; state.source = source;
+  benefitsPanel = mountBenefitsPanel();
+  computationPanel = mountComputationPanel({ onExport: exportCurrentReport });
   behaviorPanel = mountBehaviorPanel({ laws: state.laws, source, onSelect: id => { selectLaw(id); } });
   for (const law of state.laws) recompute(law);
   for (const [index, category] of catalog.categories.entries()) {

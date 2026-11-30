@@ -1,5 +1,52 @@
 # HappyBearLandia implementation plan
 
+## Helios benefits and computation evidence — November 28, 2026
+
+Status: **implemented and locally verified on `codex/helios-benefits-evidence`**.
+[PR #575](https://github.com/adnanwahab/happybearlandia/pull/575) tracks exact-head
+CI evidence and human review. See [the review record](reviews/HELIOS-BENEFITS-PROOF.md).
+
+Show intended benefits for every pinned canonical proposal, with explicit
+content-based associations to the user's differently numbered benefit notes.
+Never join those two policy lists by number. Add primary-source research where
+reviewed, label missing or mixed evidence, and keep external findings separate
+from the uncalibrated index model. No supplied statistic is accepted without
+checking its source and scope.
+
+Explain the repeated default ±8.4 next to the result: reference 100 × reach60%
+× delivery70% × full rollout × assumed effect20%, signed by the explicit metric
+direction. Add an exact selected-year trace, fresh-run verification, an
+independently derived formula check, zero-effect and changed-input controls,
+canonical SHA-256 receipts and an offline report verifier. Actual City/Population
+comparisons gain a second-worker replay check against every recorded checkpoint.
+These checks establish reproducibility, not real-world causal validity.
+
+Acceptance: 100 source-bound benefit records; explicit aligned/partial/unmatched
+note mappings; checked research links and limitations; readable desktop/mobile
+proof panels; changing inputs invalidates stale proof; source/result tampering
+fails; actual worker replay/cancellation and JSON/CLI round trips pass. Preserve
+the existing formulas, source snapshot, four mechanism associations and all
+normal navigation entry points. No production deployment is in this slice.
+
+Delivered: all 100 intended-benefit records; 39 supplied notes matched by content
+to 38 laws (12 aligned and 27 partial associations), with 61 notes explicitly
+unmatched; 24 primary-source research records for 23 laws, with 77 explicit
+not-reviewed states. Research includes mixed and null findings and supplies no
+model coefficient. The page exposes every calculation input, fresh computation
+checks and separate actual-worker replay, with complete JSON/CLI receipts.
+
+Verification: 83 focused integration tests / 12,552 assertions and three PR
+hygiene tests passed. Managed-browser QA verified research/note displays, index
+recomputation and invalidation, plus exact transit replay across 97 checkpoints,
+3,298 metric values and 2,328 retained actor records. Fifteen CI browser cases
+cover the normal entry, all-100 catalog, mobile layout, downloads/CLI, real
+workers, cancellation and changes during pending verification. Browser coverage
+also includes reduced-motion navigation from the homepage: the shared
+motion layer now keeps native capture aligned with initial and live preferences.
+Twelve additional motion/media tests passed. Empirical validation of the 100
+laws, the remaining research reviews, additional behavior
+adapters, financing and cross-law effects remain unavailable.
+
 ## Helios 100-law impact dashboards — November 28, 2026
 
 Status: **implemented and locally verified on `codex/helios-law-impact-dashboard`**.
