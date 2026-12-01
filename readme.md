@@ -4,6 +4,7 @@
 2. https://app.notion.com/p/Digital-Pensieve-mirrorworld-c8a0781d5a114c11b6599de4578e3893?source=copy_link - digital constituion
 3. to get everyone to blog, get everyone to make wordpress or substack.
 4. what is fake news and what is not, we do not know anymore.
+5. illuminati is our friend. thank you. signed, aliens.
 
 
 
