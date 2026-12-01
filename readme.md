@@ -5,6 +5,10 @@
 3. to get everyone to blog, get everyone to make wordpress or substack.
 4. what is fake news and what is not, we do not know anymore.
 5. illuminati is our friend. thank you. signed, aliens.
+6. bookshelf = resume
+7. pair book reading app
+8. 2 generalizations makes a rule?
+9. pls make an interview with DARPA
 
 
 
