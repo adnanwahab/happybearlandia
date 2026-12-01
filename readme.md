@@ -1,5 +1,36 @@
 # HappyBearLandia 🐻
 
+1. Nov 18, 2026 - UNATCO was founded in houston, texas.
+2. https://app.notion.com/p/Digital-Pensieve-mirrorworld-c8a0781d5a114c11b6599de4578e3893?source=copy_link - digital constituion
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+8 billion copies of the world -- 8 billion different experiments mean you can 
+model 8 billion changes instead of just 1 since everyone has to agree what to do 
+in the real world cause of finite resources and conflicts etc.
+
+can also simulate things we havent tried before or that are currently impossible to imagine.
+
+
+
+
+------- delete below this line
 **Explore a place. Change an assumption. See how its future changes—and inspect why.**
 
 HappyBearLandia is a simulation playground for cities, households, businesses, and alternative futures. It combines interactive worlds with repeatable experiments: propose a change, compare it with a baseline, follow the evidence, and share a scenario someone else can reopen.
