@@ -1,5 +1,6 @@
 import { behaviorMapping, behaviorRunOptions, behaviorReceipt, summarizeBehavior } from './behavior-bridge.js';
 import { compareLawInWorker } from '../laws/comparison-client.js';
+import { verifyBehaviorReplay } from './computation-proof.js';
 
 export const mappingForLaw = behaviorMapping;
 const $ = id => document.getElementById(id);
@@ -16,12 +17,15 @@ const deltaText = value => value === null ? 'Unavailable' : `${value > 0 ? '+' :
 /** Independent actual-engine runs. Index sliders never rewrite these reviewed mechanisms. */
 export function mountBehaviorPanel({ laws, source, onSelect }) {
   const runs = new Map();
-  let selectedLaw = null, selectedMapping = null, frameIndex = 0, controller = null, generation = 0;
+  let selectedLaw = null, selectedMapping = null, frameIndex = 0, controller = null, generation = 0, activeAction = null;
 
   function cancel(message = '') {
+    const wasVerifying = activeAction === 'verify';
     generation += 1;
-    controller?.abort(); controller = null;
+    controller?.abort(); controller = null; activeAction = null;
     $('run-behavior').disabled = false; $('cancel-behavior').hidden = true;
+    $('verify-behavior').disabled = false;
+    if (wasVerifying) renderRun();
     if (message) text('behavior-status', message);
   }
 
@@ -36,6 +40,7 @@ export function mountBehaviorPanel({ laws, source, onSelect }) {
       recipe: structuredClone(run.request),
       selectedFrameIndex: frameIndex,
       receipt: structuredClone(run.receipt),
+      ...(run.verification ? { verification: structuredClone(run.verification) } : {}),
       interpretation: 'A separate, narrower HBL mechanism comparison; the Helios rollout-index assumptions are not applied to this run.',
     };
   }
@@ -76,6 +81,17 @@ export function mountBehaviorPanel({ laws, source, onSelect }) {
     $('behavior-actors').replaceChildren(actors);
     const manifest = summary.manifest;
     text('behavior-provenance', `${manifest.modelVersion} · seed ${manifest.seed} · ${manifest.population} modeled people · same initial state · ${summary.checkpointCount} recorded checkpoints. At most 12 fixed-index actors are shown; they are not a representative population sample. No values are interpolated between checkpoints.`);
+    if (activeAction !== 'verify') {
+      const verification = run.verification;
+      text('behavior-verification-state', verification ? (verification.passed ? 'Exact replay matched' : 'Replay differs') : 'Replay not checked');
+      $('behavior-verification-state').dataset.verified = String(Boolean(verification?.passed));
+      text('behavior-verification-status', verification
+        ? verification.passed
+          ? `A fresh worker reproduced all ${verification.checkpointCount} checkpoints, including ${verification.metricValueCount} recorded metric values and ${verification.actorRecordCount} actor records. The complete receipts have matching SHA-256 digests. This proves reproducibility of this synthetic run, not a real-world policy benefit.`
+          : 'The second run differs from the original receipt. No successful replay is claimed; inspect the verification record.'
+        : 'Re-run the same seed, initial world and mechanism in a fresh worker, then compare every recorded field. Reproducibility does not establish real-world effectiveness.');
+      text('behavior-verification-record', verification ? JSON.stringify(verification, null, 2) : 'No replay verification has been run for this comparison.');
+    }
   }
 
   function select(law) {
@@ -110,7 +126,9 @@ export function mountBehaviorPanel({ laws, source, onSelect }) {
     const law = selectedLaw, mapping = selectedMapping;
     const request = behaviorRunOptions(law, { seed: 42, population: 30, implementationStrength: 1 });
     cancel(); const attempt = generation; controller = new AbortController();
+    activeAction = 'run';
     $('run-behavior').disabled = true; $('cancel-behavior').hidden = false;
+    $('verify-behavior').disabled = true;
     $('behavior-results').hidden = true;
     runs.delete(law.id);
     text('behavior-status', 'Running two worlds from the same initial state. The worker keeps the page responsive…');
@@ -126,10 +144,38 @@ export function mountBehaviorPanel({ laws, source, onSelect }) {
       if (attempt !== generation) return;
       text('behavior-status', error.name === 'AbortError' ? 'Run cancelled.' : `The mechanism run is unavailable: ${error.message}. You can retry; no substitute outcome is shown.`);
     } finally {
-      if (attempt === generation) { controller = null; $('run-behavior').disabled = false; $('cancel-behavior').hidden = true; }
+      if (attempt === generation) { controller = null; activeAction = null; $('run-behavior').disabled = false; $('verify-behavior').disabled = false; $('cancel-behavior').hidden = true; }
     }
   });
-  $('cancel-behavior').addEventListener('click', () => cancel('Run cancelled. No partial result is presented.'));
+  $('verify-behavior').addEventListener('click', async () => {
+    const run = runs.get(selectedLaw?.id);
+    if (!run || !selectedMapping || controller) return;
+    const law = selectedLaw, mapping = selectedMapping;
+    cancel(); const attempt = generation; controller = new AbortController(); activeAction = 'verify';
+    delete run.verification;
+    $('run-behavior').disabled = true; $('verify-behavior').disabled = true; $('cancel-behavior').hidden = false;
+    text('behavior-verification-state', 'Replaying in a fresh worker');
+    $('behavior-verification-state').dataset.verified = 'false';
+    text('behavior-verification-status', 'Recomputing both worlds from the exact original recipe, then comparing all checkpoint, metric and sampled-actor fields…');
+    text('behavior-verification-record', 'Verification is in progress.');
+    try {
+      const result = await compareLawInWorker({ ...structuredClone(run.request), signal: controller.signal });
+      if (attempt !== generation || selectedLaw.id !== law.id) return;
+      const replayed = behaviorReceipt(result, mapping);
+      const verification = await verifyBehaviorReplay(run.receipt, replayed, mapping);
+      if (attempt !== generation || selectedLaw.id !== law.id) return;
+      run.verification = verification; activeAction = null; renderRun();
+      text('behavior-status', verification.passed ? 'Fresh-worker replay matched the original recorded comparison.' : 'The replay did not match. Inspect the verification record.');
+    } catch (error) {
+      if (attempt !== generation) return;
+      activeAction = null; renderRun();
+      text('behavior-verification-state', 'Verification unavailable');
+      text('behavior-verification-status', `No replay verification is claimed: ${error.message}`);
+    } finally {
+      if (attempt === generation) { controller = null; activeAction = null; $('run-behavior').disabled = false; $('verify-behavior').disabled = false; $('cancel-behavior').hidden = true; }
+    }
+  });
+  $('cancel-behavior').addEventListener('click', () => cancel(activeAction === 'verify' ? 'Replay verification cancelled. The original comparison is still available.' : 'Run cancelled. No partial result is presented.'));
   $('behavior-frame').addEventListener('input', () => { frameIndex = $('behavior-frame').valueAsNumber; renderRun(); });
   $('export-behavior').addEventListener('click', () => {
     const report = currentReport(); if (!report) return;

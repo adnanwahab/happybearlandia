@@ -39,7 +39,7 @@
     "preview:generate": "bun scripts/generate-social-preview.ts",
     "preview:check": "bun scripts/generate-social-preview.ts --check",
     "dev": "bun run scripts/dev-server.js",
-    "test:helios-laws": "bun test test/helios-law-model.test.js test/helios-law-dashboard.test.js test/helios-law-behavior-bridge.test.js"
+    "test:helios-laws": "bun test test/helios-law-model.test.js test/helios-law-dashboard.test.js test/helios-law-behavior-bridge.test.js test/helios-law-benefits.test.js test/helios-law-research-evidence.test.js test/helios-law-computation-proof.test.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1136.0",

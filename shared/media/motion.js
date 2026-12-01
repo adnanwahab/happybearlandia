@@ -38,15 +38,21 @@ export function mountMotion(document) {
   const win=document.defaultView, root=document.documentElement;
   const preferences=createMediaPreferences(win);
   const style=document.createElement('style');
-  style.textContent=`@view-transition{navigation:auto}
-:root{${Object.entries(motionTokens).flatMap(([group,values])=>Object.entries(values).map(([key,value])=>`--hbl-${group}-${key}:${value}${group==='duration'?'ms':''};`)).join('')}}
+  const navigationStyle=document.createElement('style');
+  style.textContent=`:root{${Object.entries(motionTokens).flatMap(([group,values])=>Object.entries(values).map(([key,value])=>`--hbl-${group}-${key}:${value}${group==='duration'?'ms':''};`)).join('')}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:var(--hbl-duration-transition);animation-timing-function:var(--hbl-easing-standard)}
 html[data-hbl-reduced-motion]::view-transition-old(root),html[data-hbl-reduced-motion]::view-transition-new(root){animation:none}
 html[data-hbl-reduced-motion] .gallery-card,html[data-hbl-reduced-motion] .decision-viz,html[data-hbl-reduced-motion] button{transition:none!important}
 html[data-hbl-reduced-motion] .launch h1{animation:none!important}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}`;
-  document.head.append(style);
-  const unsubscribe=preferences.subscribe(s=>root.toggleAttribute('data-hbl-reduced-motion',s.reducedMotion));
+  document.head.append(style,navigationStyle);
+  let navigationPolicy;
+  const unsubscribe=preferences.subscribe(s=>{
+    root.toggleAttribute('data-hbl-reduced-motion',s.reducedMotion);
+    const next=s.reducedMotion?'none':'auto';
+    // Do not override the portal's opt-out or recapture on unrelated volume changes.
+    if(next!==navigationPolicy){navigationStyle.textContent=`@view-transition{navigation:${next}}`;navigationPolicy=next;}
+  });
   const removeComfort=mountComfortStudio(document,preferences);
   const diagnostics=createTransitionDiagnostics(win);
   const adapter=createMotionAdapter({document,preferences,diagnostics});
@@ -70,5 +76,5 @@ html[data-hbl-reduced-motion] .launch h1{animation:none!important}
   panel.append(summary,label,info,samplingLabel,preview,status,receipt);document.body.append(panel);
   panel.addEventListener('keydown',e=>{if(e.key==='Escape'){panel.open=false;summary.focus();}});
   const onHide=()=>{diagnostics.setConsent(false);sampling.checked=false;refresh();};win.addEventListener('pagehide',onHide);
-  return {adapter,dispose(){win.removeEventListener('pagehide',onHide);adapter.dispose();removeComfort();sync();unsubscribe();preferences.dispose();panel.remove();style.remove();root.removeAttribute('data-hbl-reduced-motion');}};
+  return {adapter,dispose(){win.removeEventListener('pagehide',onHide);adapter.dispose();removeComfort();sync();unsubscribe();preferences.dispose();panel.remove();style.remove();navigationStyle.remove();root.removeAttribute('data-hbl-reduced-motion');}};
 }

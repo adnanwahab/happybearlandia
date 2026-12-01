@@ -1,9 +1,9 @@
 import { defineConfig } from '@playwright/test';
-import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { createBrowserEnvironment } from './support/browser-environment.js';
 
-const repository = fileURLToPath(new URL('..', import.meta.url));
+// Match the repository's root-invoked Playwright configs and CommonJS transform.
+const repository = process.cwd();
 const app = createBrowserEnvironment({ name: 'helios-laws', portEnv: 'HBL_HELIOS_LAWS_BROWSER_PORT' });
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
 
