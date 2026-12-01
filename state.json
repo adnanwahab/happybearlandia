@@ -5788,5 +5788,24 @@
     "publishError": "Error: git add failed: The following paths are ignored by one of your .gitignore files:\n.mini-symphony-evidence\nhint: Use -f if you really want to add them.\nhint: Turn this message off by running\nhint: \"git config advice.addIgnoredFile false\"",
     "pullRequestUrl": "https://github.com/adnanwahab/happybearlandia/pull/565",
     "importedExistingPullRequest": true
+  },
+  "SHE-1053": {
+    "status": "pr_created",
+    "sessionId": "9dd6c6d2-ae15-4344-bc5b-28db78e8b7c0",
+    "attempt": 1,
+    "startedAt": "2026-11-18T22:01:00.145Z",
+    "finishedAt": "2026-11-18T22:04:10.926Z",
+    "log": "logs/SHE-1053.log",
+    "exitCode": 0,
+    "publishError": "Error: git add failed: The following paths are ignored by one of your .gitignore files:\n.mini-symphony-evidence\nhint: Use -f if you really want to add them.\nhint: Turn this message off by running\nhint: \"git config advice.addIgnoredFile false\"",
+    "pullRequestUrl": "https://github.com/adnanwahab/happybearlandia/pull/566",
+    "importedExistingPullRequest": true
+  },
+  "SHE-1048": {
+    "status": "pr_created",
+    "attempt": 0,
+    "startedAt": "2026-11-18T22:48:49.333Z",
+    "pullRequestUrl": "https://github.com/adnanwahab/happybearlandia/pull/568",
+    "importedExistingPullRequest": true
   }
 }

@@ -1,5 +1,7 @@
 # HappyBearLandia engineering instructions
 
+HappyBearLandia is a playable civilization laboratory. Every feature should make the world more alive, beautiful, interactive, understandable, surprising, or socially engaging. Prefer playable experiences over configuration pages. Prefer animated consequences over static reports. Prefer discovery over documentation.
+
 Build reliable, maintainable features that work through the application’s normal entry points. Finish an integrated, tested slice before broadening a substantial change. Apply implementation instructions when the user asks for implementation. For reviews and design discussions, deliver the requested analysis.
 
 ## Read before changing code

@@ -1,0 +1,2724 @@
+From 3549b9d8e2f4606c008a21085026cf34c3baf397 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 10:36:33 -0600
+Subject: [PATCH] Add a localhost Zig simulator with seed-matched rule forks
+
+Add zig-sim/, a Zig 0.16 neighborhood simulator served on
+127.0.0.1:8787 with an embedded canvas viewer. It re-implements the
+Legacy /world needs loop (hunger, energy, fun and social needs choosing
+between home, work, food, shops and parks) as an independent synthetic
+model, zig-neighborhood.v1, built for HappyBearLandia's fork model:
+copy a world, change a rule, step every world in lockstep from the same
+seed and compare the results side by side.
+
+- Committed clock: time moves only through POST /api/step (1-1440
+  minutes), like WorldRuntime.step; a paused app ignores steps.
+- Counter-based randomness: draws are pure functions of seed, purpose,
+  entity and key, so an identical-rules fork stays byte-identical and a
+  changed rule diverges only through its consequences.
+- Struct-of-arrays state (std.MultiArrayList); forks are deep copies.
+- Rules have declared bounds (a comptime check fails the build if one
+  is missing); patches are validated, rounded and clamped with warnings.
+- A bounded command log (GET /api/log) replays a run exactly.
+- CORS only for http://localhost:*, 127.0.0.1:* and [::1]:* origins.
+- Never reads or writes Legacy, Population or City state.
+
+Document the model with all seven ODD elements in
+docs/models/zig-neighborhood.md and add it to the model inventory.
+
+Verification (Zig 0.16.0, x86_64 Linux):
+- zig build test: 14/14 pass (seed-matched replay, identical-rules fork
+  stays byte-identical, fork never mutates its parent, zero-minute and
+  paused no-ops, week-long bounds on needs/money/stock/fridges/litter,
+  rule validation, town determinism, command-log replay, CORS origins).
+- HTTP: step, fork, drop, reset, pause, compare and log; 400/404/405/
+  409/413 error paths; keep-alive; body-less POSTs (std.http.Server
+  would otherwise read them until EOF).
+- Debug and ReleaseFast builds produced identical state hashes for all
+  worlds after the same command sequence.
+- Headless Chrome: viewer loads, forks presets, plays, steps and drops
+  forks with no console errors.
+- ReleaseFast: one model day for 4 worlds x 240 residents ~0.03 s.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_011zJYahghqD99zm3vrEx568
+---
+ docs/models/README.md           |   1 +
+ docs/models/zig-neighborhood.md |  33 ++
+ zig-sim/.gitignore              |   2 +
+ zig-sim/README.md               | 102 ++++
+ zig-sim/build.zig               |  27 +
+ zig-sim/src/app.zig             | 287 ++++++++++
+ zig-sim/src/main.zig            | 752 +++++++++++++++++++++++++
+ zig-sim/src/sim.zig             | 962 ++++++++++++++++++++++++++++++++
+ zig-sim/src/viewer.html         | 432 ++++++++++++++
+ 9 files changed, 2598 insertions(+)
+ create mode 100644 docs/models/zig-neighborhood.md
+ create mode 100644 zig-sim/.gitignore
+ create mode 100644 zig-sim/README.md
+ create mode 100644 zig-sim/build.zig
+ create mode 100644 zig-sim/src/app.zig
+ create mode 100644 zig-sim/src/main.zig
+ create mode 100644 zig-sim/src/sim.zig
+ create mode 100644 zig-sim/src/viewer.html
+
+diff --git a/docs/models/README.md b/docs/models/README.md
+index 6a37022..a22bc6e 100644
+--- a/docs/models/README.md
++++ b/docs/models/README.md
+@@ -16,6 +16,7 @@ These descriptions follow the seven elements of the [ODD 2020 protocol and autho
+ | Party NPCs | [Party](party.md) | Act Normal authoritative server room and commands |
+ | Synthetic pair-transfer fixture | [Energy transfer](energy-transfer.md) | Agent-count benchmark; not an empirical social simulation |
+ | Million-scale paired-transfer workload | [Million workload](million-paired-transfer.md) | Opt-in headless compute/render benchmark; separate synthetic schedule |
++| Zig neighborhood forks | [Zig neighborhood](zig-neighborhood.md) | `zig-sim` localhost server; independent synthetic needs model with seed-matched rule forks; never writes Legacy, Population or City state |
+ 
+ The independent [Helios proposal rollout model](helios-laws.md) is an aggregate scenario calculation for all 100 pinned proposals. It uses explicit measurement directions, a fixed reference and user-authored effectiveness/coverage assumptions. It has no World or City entity authority and supplies no empirical forecasts.
+ 
+diff --git a/docs/models/zig-neighborhood.md b/docs/models/zig-neighborhood.md
+new file mode 100644
+index 0000000..01d49d8
+--- /dev/null
++++ b/docs/models/zig-neighborhood.md
+@@ -0,0 +1,33 @@
++# Zig neighborhood fork model — ODD
++
++The model description follows the ODD (Overview, Design concepts, Details) protocol (Grimm et al. 2006, updated 2010 and 2020). See [scope and review rules](README.md). Written against the repository sources on 2026-11-30 together with the code in `zig-sim/src`; retain the checkout revision, model ID `zig-neighborhood.v1` and rules version `zig-neighborhood-rules.v1` with any run.
++
++## 1. Purpose and patterns
++
++Run a Sims-style synthetic neighborhood headlessly and quickly on localhost, so that rule changes can be forked and compared side by side against a seed-matched baseline. The needs loop re-implements the Legacy World mechanism family ([legacy.md](legacy.md)) in Zig. It is an independent model: it never reads or writes Legacy, Population or City state, and its results are not predictions about real residents. Patterns of interest: activity rhythms over the day, food sell-outs and failed trips, residents who run out of money, and park litter versus cleanups.
++
++## 2. Entities, state variables and scales
++
++[sim.zig](../../zig-sim/src/sim.zig) owns residents (position, move target, four needs in [0,100] where 100 is satisfied, money, home, optional job, shift start and length, current action, mode, trait, end minute of the current action, last day worked), sites (kind: home, food, shop, park or job; centre; footprint) and per-site state (fridge meals, retail stock, litter, cash). One step is one model minute. Space is a 600 × 375 m map of 25 m tiles; roads occupy every 4th tile column and every 3rd tile row and are drawn only, not routed. Rules (16 coefficients with declared bounds) belong to each world. A town is shared, read-only, by the baseline and its forks; all other state is per world.
++
++## 3. Process overview and scheduling
++
++`World.step(minutes)` runs that many minute updates; clients bound a single call to 1–1440 minutes, zero is a no-op, and a paused [App](../../zig-sim/src/app.zig) ignores step requests. Every minute: (1) at 06:00, food and shop stock is raised to the `daily_restock` floor and the optional `daily_voucher` is paid; (2) residents update in index order: needs decay (with the current action's per-minute gains), wages accrue while working, then a moving resident walks straight toward the target, a resident whose action ended chooses again, and an idle resident chooses; (3) the clock advances. Shared stock, fridge and litter mutations make resident order significant, as in Legacy. All worlds in the App step in lockstep by the same committed minutes. A fork copies its source world's full state at the current minute.
++
++## 4. Design concepts
++
++Basic principles: advertised actions and urgency-weighted need utility, after Legacy. Emergence: sell-outs, failed arrivals, depleted fridges and cash, litter and cleanups arise from shared state. Adaptation and objectives: residents pick the highest-scoring feasible action among home actions, their job, and the three nearest food, shop and park sites. Learning and prediction: none. Sensing: own needs, money and position; current stock, fridge and litter of candidate sites. Interaction: indirect, through shared site state only (no conversations or relationships). Stochasticity: counter-based draws, `draw(seed, purpose, entity, key)`, a pure SplitMix64 hash with no sequential cursor, so forks keep sharing the parent's draws. Collectives: households share a home and its fridge. Observation: per-world metrics (mean needs, mood = mean of the four needs, activity counts, money, residents who cannot afford a meal out, retail stock, empty fridges, park litter), cumulative counters, a state hash over all dynamic state, and a bounded command log.
++
++## 5. Initialization
++
++`Town.generate(seed, residents)` shuffles the 180 off-road lots with keyed draws and assigns 5 food, 4 shop, 5 park and 8 job sites, then one home per three residents (capped by the remaining 158 lots). Residents are assigned homes round-robin and start at home at 06:00 on day 0 (an offset, not simulated prehistory), with needs uniform in [40,90], money uniform in [60,240], a uniform trait, a job with probability 0.75 (uniform job site), a shift start of 07:00, 08:00, 09:00 or 14:00 and a shift length of 8 or 6 hours. Homes start with 2–6 fridge meals, retail sites at the restock floor, parks with litter uniform in [0,30]. All of these are synthetic gameplay assumptions. Retain the seed, resident count and the command log (`GET /api/log`); replaying the log on the same code version reproduces every world's state hash.
++
++## 6. Input data
++
++None observed. The town is synthetic and is not derived from OpenStreetMap; it does not reproduce any Legacy town or postcard place. `seedKey` strings on reset are hashed with Wyhash, which differs from Legacy's `hashSeed`. Rule inputs are validated per name: unknown names and non-numeric or non-finite values are ignored with a warning, integer rules are rounded, and finite values outside the declared range are clamped with a warning.
++
++## 7. Submodels
++
++Need decay per minute uses the Legacy values (hunger 0.09, or 0.04 while asleep; energy 0.045; fun 0.05; social 0.04). Action durations and per-minute gains copy Legacy's ACTIONS for sleep (60–540 min from energy), eat at home (30 min, −1 fridge meal), relax at home, work (until shift end, $0.30/min), eat out (35 min, $12, −1 stock), groceries (25 min, $30, −5 stock, +6 fridge meals), play in the park (60 min, fun scaled by 1 − litter/140, +2 litter or +0.5 for outdoorsy residents) and clean the park (40 min, −40 litter, offered above 45 litter). The score is Σ min(100 − need, rate × minutes) plus advertised gains, weighted by urgency ((100 − need)/100)² and ×1.5 for a social butterfly's social need; plus Legacy obligations (work +50, or +80 for workaholics; night sleep +40; daytime naps suppressed; relax +0.3); divided by 1 + distance/250 m (Legacy's trip discount for walking); multiplied by Legacy trait bonuses and by keyed noise in [1 − n/2, 1 + n/2) with n = 0.3. Two mechanisms differ from Legacy and are assumptions of this model: eat-out and grocery scores are multiplied by min(2, reference price / price), the factor Legacy applies to `visit_business`, referenced to the Legacy prices so default prices leave scores unchanged; and the 06:00 restock floor (120) and optional per-resident daily voucher are synthetic. A resident who arrives to a sold-out, closed or ended option records a failed arrival and chooses again the next minute. Not modeled: road routing, transit, weather, schools, ages, relationships, conversations, businesses' costs, wages by employer, rent. Defaults are tuned for about 240 residents; larger populations become supply-constrained at the fixed site counts.
++
++Verify: `cd zig-sim && zig build test` (seed-matched replay, identical-rules forks staying byte-identical, fork isolation from the parent, zero-minute and paused no-ops, week-long bounds on needs, money, stock, fridges and litter, rule validation, town determinism, command-log replay). Debug and ReleaseFast builds produced identical state hashes for the same command sequence on x86_64 Linux; other targets have not been compared.
+diff --git a/zig-sim/.gitignore b/zig-sim/.gitignore
+new file mode 100644
+index 0000000..3389c86
+--- /dev/null
++++ b/zig-sim/.gitignore
+@@ -0,0 +1,2 @@
++.zig-cache/
++zig-out/
+diff --git a/zig-sim/README.md b/zig-sim/README.md
+new file mode 100644
+index 0000000..ca251ac
+--- /dev/null
++++ b/zig-sim/README.md
+@@ -0,0 +1,102 @@
++# HappyBearLandia Zig simulator
++
++A small, fast, deterministic neighborhood simulator written in Zig 0.16 that runs on
++localhost. It re-implements the Legacy `/world` needs loop (residents with hunger, energy,
++fun and social needs choosing between home, work, restaurants, shops and parks) and is
++built around HappyBearLandia's fork model: copy a world, change a rule, step every world
++in lockstep from the same seed, and compare the emergent behaviour side by side.
++
++It is an independent synthetic model (`zig-neighborhood.v1`). It never reads or writes
++Legacy, Population or City state, and its results are not predictions. The model
++description is [docs/models/zig-neighborhood.md](../docs/models/zig-neighborhood.md).
++
++## Run it
++
++Requires [Zig 0.16.0](https://ziglang.org/download/). Zig is also packaged on PyPI as
++`ziglang` (use `python -m ziglang` wherever this README says `zig`).
++
++```sh
++cd zig-sim
++zig build test                                  # replay, fork, invariant and API helper tests
++zig build run -Doptimize=ReleaseFast            # http://127.0.0.1:8787
++zig build run -Doptimize=ReleaseFast -- --port 8787 --seed 42 --residents 240
++```
++
++Open <http://127.0.0.1:8787>. Press Play (or Space), pick a preset fork such as "Cheap
++meals" or "$15 daily voucher", and watch the cards and the comparison table. The
++"Same rules" preset is a live determinism check: it keeps the baseline's state hash.
++
++The server binds `127.0.0.1` only. Use a ReleaseFast build for anything bigger than a
++demo: on an x86_64 Linux workspace one model day for 4 worlds × 240 residents took about
++0.03 s (1.2 s in Debug), and 4 worlds × 5000 residents took about 0.7 s.
++
++## How it is put together
++
++| File | Role |
++| --- | --- |
++| `src/sim.zig` | The model: town generation, rules with declared bounds, the minute loop, metrics and state hash. Pure: no I/O, no clock, no allocation inside `step`. |
++| `src/app.zig` | Baseline plus up to three forks, pause flag, lockstep stepping, bounded command log and `replay`. |
++| `src/main.zig` | `std.http.Server` on `127.0.0.1`, one concurrent `std.Io` task per connection, one mutex around the simulation, JSON views. |
++| `src/viewer.html` | Canvas viewer compiled into the binary with `@embedFile`. |
++
++Design choices that carry over from the existing `/world` contracts:
++
++- **Committed clock.** The simulator has no timer. Time moves only through
++  `POST /api/step?minutes=N` (1–1440), like `WorldRuntime.step`. A paused app ignores
++  steps. The viewer's Play button just calls `/api/step` on an animation frame.
++- **Counter-based randomness.** Every draw is a pure function of
++  `(seed, purpose, entity, key)`. A fork therefore keeps sharing its parent's draws, an
++  identical-rules fork stays byte-identical, and a changed rule diverges only through its
++  consequences.
++- **Struct-of-arrays state.** Residents and site state live in `std.MultiArrayList`, so
++  a fork is a handful of `memcpy`s and the state hash covers every field.
++- **Validated rule patches.** Rules are one struct; a `comptime` check fails the build if
++  a rule lacks bounds. Unknown names are ignored with a warning, values are clamped to
++  their declared range, never applied as metric offsets.
++- **Provenance.** `/api/log` lists every committed command with its model minute, so a
++  run can be replayed exactly (`app.replay`, covered by a test).
++
++## API
++
++| Method and path | Purpose |
++| --- | --- |
++| `GET /api/meta` | Model and rules versions, map, limits, rule names with defaults, bounds and units, limitations |
++| `GET /api/town` | Site geometry `[kind, x, y, size]` in metres and the town hash |
++| `GET /api/state?people=0` | Every world's summary and metrics; with people (default) also `[x, y, activity]` triples and per-site levels |
++| `POST /api/step?minutes=15` | Advance every world in lockstep; returns the same shape as `/api/state` plus `advanced` |
++| `POST /api/fork` | Body `{"from": 0, "label": "cheap meals", "rules": {"eat_out_cost": 4}}`; returns the new world and warnings |
++| `POST /api/drop?id=2` | Remove a fork (the baseline cannot be dropped) |
++| `POST /api/reset` | Body `{"seed": 42}` or `{"seedKey": "any string"}` and `{"residents": 240}`; new town, baseline only |
++| `POST /api/pause`, `POST /api/resume` | Server-side pause flag |
++| `GET /api/compare` | Selected metrics per world with deltas against the baseline and state hashes |
++| `GET /api/log` | Command log for replay and provenance |
++
++```sh
++curl -X POST localhost:8787/api/fork -d '{"label":"voucher","rules":{"daily_voucher":15}}'
++curl -X POST 'localhost:8787/api/step?minutes=1440&people=0'
++curl localhost:8787/api/compare
++```
++
++Pages served from another localhost port (for example the Bun server on `:3000`) get
++CORS headers, so `/world` code can read the simulator directly:
++
++```js
++const state = await fetch("http://127.0.0.1:8787/api/state?people=0").then(r => r.json());
++```
++
++## Limitations
++
++The town is synthetic (no OpenStreetMap geometry, roads are not routed), there is no
++transit, weather, school, relationship or conversation model, and the default rules are
++tuned for about 240 residents. Seed-matched forks reduce comparison noise; they do not
++establish real-world causation. Cross-target float determinism has only been checked
++between Debug and ReleaseFast on x86_64 Linux.
++
++## Possible next steps
++
++- Answer Experiment Lab's existing HTTP simulator contract
++  (`window.HBL_CIVIC_SIMULATOR_ENDPOINT`, `civic-simulation-request.v1`) once there is a
++  reviewed mapping from plan proposals to rule patches.
++- Compile `sim.zig` to `wasm32` (it has no I/O) and run forks inside the `/world` page.
++- Feed `/api/state` people into the existing three.js renderer instead of the canvas.
++- Add a `zig build test` job to CI.
+diff --git a/zig-sim/build.zig b/zig-sim/build.zig
+new file mode 100644
+index 0000000..0f418b9
+--- /dev/null
++++ b/zig-sim/build.zig
+@@ -0,0 +1,27 @@
++const std = @import("std");
++
++// Requires Zig 0.16 (std.Io interface, `pub fn main(init: std.process.Init)`).
++pub fn build(b: *std.Build) void {
++    const target = b.standardTargetOptions(.{});
++    const optimize = b.standardOptimizeOption(.{});
++
++    const exe = b.addExecutable(.{
++        .name = "hbl-zig-sim",
++        .root_module = b.createModule(.{
++            .root_source_file = b.path("src/main.zig"),
++            .target = target,
++            .optimize = optimize,
++        }),
++    });
++    b.installArtifact(exe);
++
++    const run_cmd = b.addRunArtifact(exe);
++    run_cmd.step.dependOn(b.getInstallStep());
++    if (b.args) |args| run_cmd.addArgs(args);
++    const run_step = b.step("run", "Serve the simulator on http://127.0.0.1:8787");
++    run_step.dependOn(&run_cmd.step);
++
++    const tests = b.addTest(.{ .root_module = exe.root_module });
++    const test_step = b.step("test", "Run determinism, fork, replay and invariant tests");
++    test_step.dependOn(&b.addRunArtifact(tests).step);
++}
+diff --git a/zig-sim/src/app.zig b/zig-sim/src/app.zig
+new file mode 100644
+index 0000000..a4af346
+--- /dev/null
++++ b/zig-sim/src/app.zig
+@@ -0,0 +1,287 @@
++//! Owns the shared town, the baseline world, its forks, the pause flag and
++//! the command log. Not threadsafe by itself: the HTTP layer serializes access.
++//!
++//! Every committed command is logged with the baseline model minute, so a run
++//! can be reproduced from its log with `replay` (see the tests below).
++
++const std = @import("std");
++const Allocator = std.mem.Allocator;
++const sim = @import("sim.zig");
++
++pub const max_worlds = 4;
++pub const max_log = 1024;
++
++pub const CommandKind = enum { reset, step, fork, drop, pause, @"resume" };
++
++pub const Command = struct {
++    seq: u32,
++    /// Baseline model minute at which the command was committed.
++    minute: u32,
++    kind: CommandKind,
++    seed: u64 = 0,
++    residents: u32 = 0,
++    /// step: minutes advanced (consecutive steps are coalesced).
++    minutes: u32 = 0,
++    /// fork: source world id; drop: dropped world id.
++    from: u32 = 0,
++    /// fork: id given to the new world.
++    world: u32 = 0,
++    /// fork: the complete rules of the new world.
++    rules: sim.Rules = .{},
++    label_buf: [sim.max_label]u8 = undefined,
++    label_len: u8 = 0,
++
++    pub fn label(self: *const Command) []const u8 {
++        return self.label_buf[0..self.label_len];
++    }
++};
++
++pub const Error = error{
++    InvalidResidents,
++    InvalidMinutes,
++    UnknownWorld,
++    TooManyWorlds,
++    CannotDropBaseline,
++} || Allocator.Error;
++
++pub const App = struct {
++    gpa: Allocator,
++    seed: u64,
++    resident_count: u32,
++    town: *sim.Town,
++    worlds: std.ArrayList(sim.World) = .empty,
++    next_id: u32 = 1,
++    paused: bool = false,
++    log: std.ArrayList(Command) = .empty,
++    log_truncated: bool = false,
++    seq: u32 = 0,
++
++    pub fn init(gpa: Allocator, seed: u64, residents: u32) Error!App {
++        var app: App = .{ .gpa = gpa, .seed = seed, .resident_count = residents, .town = undefined };
++        try app.log.ensureTotalCapacity(gpa, max_log);
++        errdefer app.log.deinit(gpa);
++        errdefer app.worlds.deinit(gpa);
++        try app.build(seed, residents);
++        app.record(.{ .seq = 0, .minute = sim.start_minute, .kind = .reset, .seed = seed, .residents = residents });
++        return app;
++    }
++
++    pub fn deinit(self: *App) void {
++        self.clearWorlds();
++        self.worlds.deinit(self.gpa);
++        self.town.deinit(self.gpa);
++        self.gpa.destroy(self.town);
++        self.log.deinit(self.gpa);
++        self.* = undefined;
++    }
++
++    /// Replace the town, baseline and forks. On failure the old state is kept.
++    pub fn reset(self: *App, seed: u64, residents: u32) Error!void {
++        const old_town = self.town;
++        var old_worlds = self.worlds;
++        self.worlds = .empty;
++        self.build(seed, residents) catch |err| {
++            self.worlds = old_worlds;
++            self.town = old_town;
++            return err;
++        };
++        for (old_worlds.items) |*w| w.deinit(self.gpa);
++        old_worlds.deinit(self.gpa);
++        old_town.deinit(self.gpa);
++        self.gpa.destroy(old_town);
++        self.seed = seed;
++        self.resident_count = residents;
++        self.next_id = 1;
++        self.paused = false;
++        self.log.clearRetainingCapacity();
++        self.log_truncated = false;
++        self.seq = 0;
++        self.record(.{ .seq = 0, .minute = sim.start_minute, .kind = .reset, .seed = seed, .residents = residents });
++    }
++
++    fn build(self: *App, seed: u64, residents: u32) Error!void {
++        if (residents == 0 or residents > sim.max_residents) return error.InvalidResidents;
++        const town = try self.gpa.create(sim.Town);
++        errdefer self.gpa.destroy(town);
++        town.* = try sim.Town.generate(self.gpa, seed, residents);
++        errdefer town.deinit(self.gpa);
++        var base = try sim.World.init(self.gpa, 0, "baseline", town, residents, .{});
++        errdefer base.deinit(self.gpa);
++        try self.worlds.ensureTotalCapacity(self.gpa, max_worlds);
++        self.worlds.appendAssumeCapacity(base);
++        self.town = town;
++    }
++
++    fn clearWorlds(self: *App) void {
++        for (self.worlds.items) |*w| w.deinit(self.gpa);
++        self.worlds.clearRetainingCapacity();
++    }
++
++    pub fn baseline(self: *App) *sim.World {
++        return &self.worlds.items[0];
++    }
++
++    pub fn get(self: *App, id: u32) ?*sim.World {
++        for (self.worlds.items) |*w| if (w.id == id) return w;
++        return null;
++    }
++
++    /// Advance every world by the same committed minutes, in lockstep.
++    /// Returns false (and changes nothing) while paused.
++    pub fn step(self: *App, minutes: u32) Error!bool {
++        if (minutes == 0 or minutes > sim.max_step_minutes) return error.InvalidMinutes;
++        if (self.paused) return false;
++        const minute = self.baseline().minute;
++        for (self.worlds.items) |*w| w.step(minutes);
++        if (self.log.items.len > 0 and self.log.items[self.log.items.len - 1].kind == .step) {
++            self.log.items[self.log.items.len - 1].minutes += minutes;
++        } else {
++            self.record(.{ .seq = 0, .minute = minute, .kind = .step, .minutes = minutes });
++        }
++        return true;
++    }
++
++    /// Copy a world's full state at its current minute and give the copy new rules.
++    pub fn fork(self: *App, from: u32, name: []const u8, rules: sim.Rules) Error!*sim.World {
++        if (self.worlds.items.len >= max_worlds) return error.TooManyWorlds;
++        const source = self.get(from) orelse return error.UnknownWorld;
++        var copy = try source.clone(self.gpa, self.next_id);
++        copy.rules = rules;
++        copy.setLabel(name);
++        self.worlds.appendAssumeCapacity(copy);
++        self.next_id += 1;
++        var cmd: Command = .{ .seq = 0, .minute = self.baseline().minute, .kind = .fork, .from = from, .world = copy.id, .rules = rules };
++        const n = @min(name.len, sim.max_label);
++        @memcpy(cmd.label_buf[0..n], name[0..n]);
++        cmd.label_len = @intCast(n);
++        self.record(cmd);
++        return &self.worlds.items[self.worlds.items.len - 1];
++    }
++
++    pub fn drop(self: *App, id: u32) Error!void {
++        if (id == self.baseline().id) return error.CannotDropBaseline;
++        for (self.worlds.items, 0..) |*w, index| {
++            if (w.id == id) {
++                w.deinit(self.gpa);
++                _ = self.worlds.orderedRemove(index);
++                self.record(.{ .seq = 0, .minute = self.baseline().minute, .kind = .drop, .from = id });
++                return;
++            }
++        }
++        return error.UnknownWorld;
++    }
++
++    pub fn setPaused(self: *App, paused: bool) void {
++        if (self.paused == paused) return;
++        self.paused = paused;
++        self.record(.{ .seq = 0, .minute = self.baseline().minute, .kind = if (paused) .pause else .@"resume" });
++    }
++
++    fn record(self: *App, command: Command) void {
++        if (self.log.items.len >= max_log) {
++            self.log_truncated = true;
++            return;
++        }
++        var cmd = command;
++        cmd.seq = self.seq;
++        self.seq += 1;
++        self.log.appendAssumeCapacity(cmd);
++    }
++};
++
++/// Rebuild an App by re-applying a command log that starts with a reset.
++pub fn replay(gpa: Allocator, commands: []const Command) !App {
++    if (commands.len == 0 or commands[0].kind != .reset) return error.LogMustStartWithReset;
++    var app = try App.init(gpa, commands[0].seed, commands[0].residents);
++    errdefer app.deinit();
++    for (commands[1..]) |cmd| switch (cmd.kind) {
++        .reset => try app.reset(cmd.seed, cmd.residents),
++        .step => {
++            var left = cmd.minutes;
++            while (left > 0) {
++                const chunk = @min(left, sim.max_step_minutes);
++                _ = try app.step(chunk);
++                left -= chunk;
++            }
++        },
++        .fork => {
++            const w = try app.fork(cmd.from, cmd.label(), cmd.rules);
++            if (w.id != cmd.world) return error.ReplayDiverged;
++        },
++        .drop => try app.drop(cmd.from),
++        .pause => app.setPaused(true),
++        .@"resume" => app.setPaused(false),
++    };
++    return app;
++}
++
++const testing = std.testing;
++
++test "paused step is a no-op and resume continues" {
++    var app = try App.init(testing.allocator, 42, 60);
++    defer app.deinit();
++    app.setPaused(true);
++    const before = app.baseline().stateHash();
++    try testing.expect(!try app.step(60));
++    try testing.expectEqual(before, app.baseline().stateHash());
++    app.setPaused(false);
++    try testing.expect(try app.step(60));
++    try testing.expectEqual(sim.start_minute + 60, app.baseline().minute);
++    try testing.expectError(error.InvalidMinutes, app.step(0));
++    try testing.expectError(error.InvalidMinutes, app.step(sim.max_step_minutes + 1));
++}
++
++test "forks are bounded, keep ids, and the baseline cannot be dropped" {
++    var app = try App.init(testing.allocator, 42, 60);
++    defer app.deinit();
++    _ = try app.fork(0, "a", .{});
++    _ = try app.fork(0, "b", .{});
++    _ = try app.fork(1, "c", .{});
++    try testing.expectError(error.TooManyWorlds, app.fork(0, "d", .{}));
++    try app.drop(2);
++    try testing.expect(app.get(2) == null);
++    try testing.expectEqual(@as(u32, 3), app.get(3).?.id);
++    try testing.expectError(error.CannotDropBaseline, app.drop(0));
++    try testing.expectError(error.UnknownWorld, app.drop(9));
++    try testing.expectError(error.UnknownWorld, app.fork(9, "x", .{}));
++}
++
++test "replaying the command log reproduces every world's state hash" {
++    var app = try App.init(testing.allocator, 1234, 180);
++    defer app.deinit();
++    _ = try app.step(600);
++    var cheap: sim.Rules = .{};
++    _ = sim.setRule(&cheap, "eat_out_cost", 3);
++    _ = try app.fork(0, "cheap meals", cheap);
++    _ = try app.step(900);
++    _ = try app.step(900);
++    var messy: sim.Rules = .{};
++    _ = sim.setRule(&messy, "litter_per_visit", 8);
++    _ = try app.fork(0, "messy parks", messy);
++    app.setPaused(true);
++    _ = try app.step(60);
++    app.setPaused(false);
++    _ = try app.step(1440);
++
++    var again = try replay(testing.allocator, app.log.items);
++    defer again.deinit();
++    try testing.expectEqual(app.worlds.items.len, again.worlds.items.len);
++    for (app.worlds.items, again.worlds.items) |*a, *b| {
++        try testing.expectEqual(a.id, b.id);
++        try testing.expectEqual(a.minute, b.minute);
++        try testing.expectEqual(a.stateHash(), b.stateHash());
++    }
++}
++
++test "reset replaces the town and drops forks" {
++    var app = try App.init(testing.allocator, 42, 60);
++    defer app.deinit();
++    _ = try app.fork(0, "a", .{});
++    _ = try app.step(30);
++    try app.reset(7, 90);
++    try testing.expectEqual(@as(usize, 1), app.worlds.items.len);
++    try testing.expectEqual(@as(usize, 90), app.baseline().residents.len);
++    try testing.expectEqual(sim.start_minute, app.baseline().minute);
++    try testing.expectError(error.InvalidResidents, app.reset(7, 0));
++    try testing.expectEqual(@as(usize, 90), app.baseline().residents.len);
++}
+diff --git a/zig-sim/src/main.zig b/zig-sim/src/main.zig
+new file mode 100644
+index 0000000..4d68241
+--- /dev/null
++++ b/zig-sim/src/main.zig
+@@ -0,0 +1,752 @@
++//! Localhost HTTP server for the HappyBearLandia Zig simulator.
++//!
++//!   zig build run -Doptimize=ReleaseFast -- --port 8787 --seed 42 --residents 240
++//!
++//! Binds 127.0.0.1 only. Clients drive the clock with explicit POST /api/step
++//! calls, mirroring WorldRuntime's committed-clock contract: the simulator has
++//! no wall-clock timer, so the same commands always produce the same worlds.
++//! Each connection runs as a concurrent std.Io task; one mutex serializes all
++//! access to the simulation state.
++
++const std = @import("std");
++const builtin = @import("builtin");
++const Io = std.Io;
++const net = std.Io.net;
++const http = std.http;
++const Allocator = std.mem.Allocator;
++const Stringify = std.json.Stringify;
++const sim = @import("sim.zig");
++const app_mod = @import("app.zig");
++const App = app_mod.App;
++
++const viewer_html = @embedFile("viewer.html");
++const max_body = 64 * 1024;
++
++const Shared = struct {
++    app: App,
++    mutex: Io.Mutex = .init,
++};
++
++const Options = struct {
++    port: u16 = 8787,
++    seed: u64 = 42,
++    residents: u32 = 240,
++};
++
++const usage =
++    \\usage: hbl-zig-sim [--port 8787] [--seed 42] [--residents 240]
++    \\
++    \\Serves the HappyBearLandia Zig neighborhood simulator and its viewer on
++    \\http://127.0.0.1:PORT (localhost only).
++    \\
++;
++
++fn parseOptions(args: []const [:0]const u8) !Options {
++    var options: Options = .{};
++    var i: usize = 1;
++    while (i < args.len) : (i += 2) {
++        const arg = args[i];
++        if (eql(arg, "--help") or eql(arg, "-h")) return error.Help;
++        if (i + 1 >= args.len) return error.MissingValue;
++        const value = args[i + 1];
++        if (eql(arg, "--port")) {
++            options.port = try std.fmt.parseInt(u16, value, 10);
++        } else if (eql(arg, "--seed")) {
++            options.seed = try std.fmt.parseInt(u64, value, 10);
++        } else if (eql(arg, "--residents")) {
++            options.residents = try std.fmt.parseInt(u32, value, 10);
++        } else return error.UnknownOption;
++    }
++    if (options.residents == 0 or options.residents > sim.max_residents) return error.InvalidResidents;
++    return options;
++}
++
++pub fn main(init: std.process.Init) !void {
++    const io = init.io;
++    const gpa = init.gpa;
++    const args = try init.minimal.args.toSlice(init.arena.allocator());
++    const options = parseOptions(args) catch |err| {
++        std.debug.print("{s}", .{usage});
++        if (err == error.Help) return;
++        std.debug.print("error: {s}\n", .{@errorName(err)});
++        std.process.exit(2);
++    };
++
++    var shared: Shared = .{ .app = try App.init(gpa, options.seed, options.residents) };
++    defer shared.app.deinit();
++
++    const address = try net.IpAddress.parse("127.0.0.1", options.port);
++    var server = address.listen(io, .{ .reuse_address = true }) catch |err| {
++        std.log.err("cannot listen on 127.0.0.1:{d}: {s}", .{ options.port, @errorName(err) });
++        return err;
++    };
++    defer server.deinit(io);
++    std.log.info("{s} on http://127.0.0.1:{d} (seed {d}, {d} residents)", .{ sim.model_id, options.port, options.seed, options.residents });
++
++    var connections: Io.Group = .init;
++    defer connections.cancel(io);
++    while (true) {
++        const stream = server.accept(io) catch |err| switch (err) {
++            error.Canceled => return,
++            else => {
++                std.log.warn("accept failed: {s}", .{@errorName(err)});
++                continue;
++            },
++        };
++        connections.concurrent(io, serveConnection, .{ &shared, io, gpa, stream }) catch {
++            // No spare concurrency: serve inline rather than drop the client.
++            serveConnection(&shared, io, gpa, stream) catch return;
++        };
++    }
++}
++
++fn serveConnection(shared: *Shared, io: Io, gpa: Allocator, stream: net.Stream) Io.Cancelable!void {
++    defer stream.close(io);
++    var recv_buffer: [16 * 1024]u8 = undefined;
++    var send_buffer: [16 * 1024]u8 = undefined;
++    var stream_reader = stream.reader(io, &recv_buffer);
++    var stream_writer = stream.writer(io, &send_buffer);
++    var server = http.Server.init(&stream_reader.interface, &stream_writer.interface);
++    var arena_state = std.heap.ArenaAllocator.init(gpa);
++    defer arena_state.deinit();
++
++    while (true) {
++        _ = arena_state.reset(.retain_capacity);
++        var request = server.receiveHead() catch return;
++        const keep_alive = request.head.keep_alive;
++        handle(shared, io, arena_state.allocator(), &request) catch |err| switch (err) {
++            error.Canceled => return error.Canceled,
++            else => {
++                std.log.debug("connection closed: {s}", .{@errorName(err)});
++                return;
++            },
++        };
++        if (!keep_alive) return;
++    }
++}
++
++const Reply = struct {
++    status: http.Status = .ok,
++    body: []const u8,
++    content_type: []const u8 = "application/json",
++};
++
++fn handle(shared: *Shared, io: Io, arena: Allocator, request: *http.Server.Request) !void {
++    // Reading the body invalidates head strings, so copy what we need first.
++    const method = request.head.method;
++    const target = try arena.dupe(u8, request.head.target);
++    const origin = allowedOrigin(try headerValue(arena, request, "origin"));
++    const query_start = std.mem.indexOfScalar(u8, target, '?');
++    const path = if (query_start) |q| target[0..q] else target;
++    const query = if (query_start) |q| target[q + 1 ..] else "";
++
++    var headers: [8]http.Header = undefined;
++    var header_count: usize = 0;
++    if (origin) |o| {
++        headers[0] = .{ .name = "access-control-allow-origin", .value = o };
++        headers[1] = .{ .name = "vary", .value = "origin" };
++        header_count = 2;
++    }
++
++    if (method == .OPTIONS) {
++        headers[header_count] = .{ .name = "access-control-allow-methods", .value = "GET, POST, OPTIONS" };
++        headers[header_count + 1] = .{ .name = "access-control-allow-headers", .value = "content-type" };
++        headers[header_count + 2] = .{ .name = "access-control-max-age", .value = "600" };
++        header_count += 3;
++        return request.respond("", .{ .status = .no_content, .extra_headers = headers[0..header_count] });
++    }
++
++    // RFC 9112 6.3: a request with neither Content-Length nor Transfer-Encoding
++    // has an empty body. std.http.Server would otherwise read it until EOF (and
++    // its keep-alive discard path asserts), so make the zero length explicit.
++    if (method.requestHasBody() and request.head.transfer_encoding == .none and request.head.content_length == null) {
++        request.head.content_length = 0;
++    }
++    if ((request.head.content_length orelse 0) > max_body) {
++        return request.respond("{\"error\":\"body too large\"}", .{ .status = .payload_too_large, .keep_alive = false });
++    }
++
++    var body: []const u8 = "";
++    if (method == .POST) {
++        const buffer = try arena.alloc(u8, 4096);
++        const reader = request.readerExpectContinue(buffer) catch
++            return request.respond("", .{ .status = .bad_request, .keep_alive = false });
++        body = reader.allocRemaining(arena, .limited(max_body)) catch |err| switch (err) {
++            error.StreamTooLong => return request.respond("{\"error\":\"body too large\"}", .{ .status = .payload_too_large, .keep_alive = false }),
++            else => return err,
++        };
++    }
++
++    const reply = try route(shared, io, arena, method, path, query, body);
++    headers[header_count] = .{ .name = "content-type", .value = reply.content_type };
++    headers[header_count + 1] = .{ .name = "cache-control", .value = "no-store" };
++    headers[header_count + 2] = .{ .name = "x-content-type-options", .value = "nosniff" };
++    header_count += 3;
++    if (reply.status != .ok and reply.status != .no_content) {
++        std.log.info("{s} {s} -> {d}", .{ @tagName(method), path, @intFromEnum(reply.status) });
++    }
++    try request.respond(reply.body, .{ .status = reply.status, .extra_headers = headers[0..header_count] });
++}
++
++fn route(shared: *Shared, io: Io, arena: Allocator, method: http.Method, path: []const u8, query: []const u8, body: []const u8) !Reply {
++    if (eql(path, "/") or eql(path, "/index.html")) {
++        if (method != .GET and method != .HEAD) return fail(arena, .method_not_allowed, "use GET");
++        return .{ .body = viewer_html, .content_type = "text/html; charset=utf-8" };
++    }
++    if (eql(path, "/favicon.ico")) return .{ .status = .no_content, .body = "", .content_type = "image/x-icon" };
++    if (!std.mem.startsWith(u8, path, "/api/")) return fail(arena, .not_found, "not found");
++    const endpoint = path["/api/".len..];
++
++    const get_endpoints = [_][]const u8{ "meta", "town", "state", "compare", "log" };
++    const post_endpoints = [_][]const u8{ "step", "fork", "drop", "reset", "pause", "resume" };
++    const wanted: http.Method = for (get_endpoints) |name| {
++        if (eql(endpoint, name)) break .GET;
++    } else for (post_endpoints) |name| {
++        if (eql(endpoint, name)) break .POST;
++    } else return fail(arena, .not_found, "unknown endpoint; see GET /api/meta");
++    if (method != wanted and !(wanted == .GET and method == .HEAD)) {
++        return fail(arena, .method_not_allowed, if (wanted == .GET) "use GET" else "use POST");
++    }
++
++    try shared.mutex.lock(io);
++    defer shared.mutex.unlock(io);
++    const app = &shared.app;
++
++    if (eql(endpoint, "meta")) return meta(arena);
++    if (eql(endpoint, "town")) return townJson(arena, app);
++    if (eql(endpoint, "state")) return stateJson(arena, app, null, flag(query, "people", true));
++    if (eql(endpoint, "compare")) return compareJson(arena, app);
++    if (eql(endpoint, "log")) return logJson(arena, app);
++    if (eql(endpoint, "step")) {
++        const text = queryValue(query, "minutes") orelse "15";
++        const minutes = std.fmt.parseInt(u32, text, 10) catch return fail(arena, .bad_request, "minutes must be a whole number");
++        const advanced = app.step(minutes) catch return fail(arena, .bad_request, "minutes must be 1-1440");
++        return stateJson(arena, app, advanced, flag(query, "people", true));
++    }
++    if (eql(endpoint, "fork")) return forkWorld(arena, app, body);
++    if (eql(endpoint, "drop")) {
++        const id = std.fmt.parseInt(u32, queryValue(query, "id") orelse "", 10) catch return fail(arena, .bad_request, "id must be a world id");
++        app.drop(id) catch |err| switch (err) {
++            error.CannotDropBaseline => return fail(arena, .conflict, "the baseline cannot be dropped"),
++            error.UnknownWorld => return fail(arena, .not_found, "unknown world"),
++            else => return err,
++        };
++        return stateJson(arena, app, null, false);
++    }
++    if (eql(endpoint, "reset")) return resetWorlds(arena, app, body);
++    if (eql(endpoint, "pause")) {
++        app.setPaused(true);
++        return stateJson(arena, app, null, false);
++    }
++    app.setPaused(false); // resume
++    return stateJson(arena, app, null, false);
++}
++
++// ---------------------------------------------------------------------------
++// Commands with bodies
++// ---------------------------------------------------------------------------
++
++fn parseObject(arena: Allocator, body: []const u8) ?std.json.ObjectMap {
++    const text = if (std.mem.trim(u8, body, " \r\n\t").len == 0) "{}" else body;
++    const value = std.json.parseFromSliceLeaky(std.json.Value, arena, text, .{}) catch return null;
++    return if (value == .object) value.object else null;
++}
++
++fn forkWorld(arena: Allocator, app: *App, body: []const u8) !Reply {
++    const obj = parseObject(arena, body) orelse return fail(arena, .bad_request, "body must be a JSON object");
++    const from = if (obj.get("from")) |v| jsonU32(v) orelse return fail(arena, .bad_request, "from must be a world id") else 0;
++    const source = app.get(from) orelse return fail(arena, .not_found, "unknown source world");
++
++    // A fork inherits its source's rules; the patch applies on top.
++    var rules = source.rules;
++    var warnings: std.ArrayList([]const u8) = .empty;
++    if (obj.get("rules")) |patch| {
++        if (patch != .object) return fail(arena, .bad_request, "rules must be an object of rule name to number");
++        var it = patch.object.iterator();
++        while (it.next()) |entry| {
++            const name = entry.key_ptr.*;
++            const value = jsonNumber(entry.value_ptr.*) orelse {
++                try warnings.append(arena, try std.fmt.allocPrint(arena, "{s}: not a number, ignored", .{name}));
++                continue;
++            };
++            switch (sim.setRule(&rules, name, value)) {
++                .applied => {},
++                .clamped => try warnings.append(arena, try std.fmt.allocPrint(arena, "{s}: clamped to its declared range", .{name})),
++                .unknown => try warnings.append(arena, try std.fmt.allocPrint(arena, "{s}: unknown rule, ignored", .{name})),
++                .invalid => try warnings.append(arena, try std.fmt.allocPrint(arena, "{s}: non-finite value, ignored", .{name})),
++            }
++        }
++    }
++    const given = if (obj.get("label")) |v| (if (v == .string and v.string.len > 0) v.string else null) else null;
++    const name = given orelse try describeChanges(arena, source.rules, rules, source.label());
++
++    const world = app.fork(from, name, rules) catch |err| switch (err) {
++        error.TooManyWorlds => return fail(arena, .conflict, "at most 4 worlds run side by side; drop a fork first"),
++        error.UnknownWorld => return fail(arena, .not_found, "unknown source world"),
++        else => return err,
++    };
++
++    var out: Io.Writer.Allocating = .init(arena);
++    var s: Stringify = .{ .writer = &out.writer };
++    try s.beginObject();
++    try s.objectField("world");
++    try writeWorld(&s, world, app.baseline().stateHash(), false);
++    try field(&s, "warnings", warnings.items);
++    try s.endObject();
++    return .{ .body = out.written() };
++}
++
++fn resetWorlds(arena: Allocator, app: *App, body: []const u8) !Reply {
++    const obj = parseObject(arena, body) orelse return fail(arena, .bad_request, "body must be a JSON object");
++    var seed = app.seed;
++    var residents = app.resident_count;
++    if (obj.get("seedKey")) |v| {
++        if (v != .string) return fail(arena, .bad_request, "seedKey must be a string");
++        seed = std.hash.Wyhash.hash(0, v.string);
++    }
++    if (obj.get("seed")) |v| switch (v) {
++        .integer => |n| seed = std.math.cast(u64, n) orelse return fail(arena, .bad_request, "seed must be >= 0"),
++        .string => |text| seed = std.fmt.parseInt(u64, text, 10) catch return fail(arena, .bad_request, "seed must be a whole number"),
++        else => return fail(arena, .bad_request, "seed must be a whole number"),
++    };
++    if (obj.get("residents")) |v| residents = jsonU32(v) orelse return fail(arena, .bad_request, "residents must be a whole number");
++    app.reset(seed, residents) catch |err| switch (err) {
++        error.InvalidResidents => return fail(arena, .bad_request, "residents must be 1-5000"),
++        else => return err,
++    };
++    return stateJson(arena, app, null, true);
++}
++
++fn describeChanges(arena: Allocator, before: sim.Rules, after: sim.Rules, source_label: []const u8) ![]const u8 {
++    var text: std.ArrayList(u8) = .empty;
++    inline for (std.meta.fields(sim.Rules)) |f| {
++        if (@field(before, f.name) != @field(after, f.name)) {
++            if (text.items.len > 0) try text.appendSlice(arena, ", ");
++            try text.print(arena, "{s}={d}", .{ f.name, @field(after, f.name) });
++        }
++    }
++    if (text.items.len == 0) return std.fmt.allocPrint(arena, "copy of {s}", .{source_label});
++    return text.items;
++}
++
++// ---------------------------------------------------------------------------
++// JSON views
++// ---------------------------------------------------------------------------
++
++fn meta(arena: Allocator) !Reply {
++    var out: Io.Writer.Allocating = .init(arena);
++    var s: Stringify = .{ .writer = &out.writer };
++    try s.beginObject();
++    try field(&s, "schemaVersion", "hbl-zig-sim.meta.v1");
++    try field(&s, "model", sim.model_id);
++    try field(&s, "rulesVersion", sim.rules_version);
++    try field(&s, "zigVersion", builtin.zig_version_string);
++    try field(&s, "synthetic", true);
++    try field(&s, "predictive", false);
++    try s.objectField("map");
++    try s.beginObject();
++    try decimal(&s, "tileMetres", sim.tile_m);
++    try field(&s, "cols", sim.cols);
++    try field(&s, "rows", sim.rows);
++    try decimal(&s, "widthMetres", sim.width_m);
++    try decimal(&s, "heightMetres", sim.height_m);
++    try s.endObject();
++    try s.objectField("clock");
++    try s.beginObject();
++    try field(&s, "startMinute", sim.start_minute);
++    try field(&s, "maxStepMinutes", sim.max_step_minutes);
++    try field(&s, "driver", "explicit POST /api/step; no wall-clock timer");
++    try s.endObject();
++    try s.objectField("limits");
++    try s.beginObject();
++    try field(&s, "maxWorlds", app_mod.max_worlds);
++    try field(&s, "maxResidents", sim.max_residents);
++    try field(&s, "maxBodyBytes", max_body);
++    try s.endObject();
++    try s.objectField("kinds");
++    try writeEnumNames(&s, sim.Kind);
++    try s.objectField("activities");
++    try writeEnumNames(&s, sim.Activity);
++    try field(&s, "needs", sim.need_names);
++    try s.objectField("rules");
++    try s.beginArray();
++    const defaults: sim.Rules = .{};
++    inline for (std.meta.fields(sim.Rules), sim.rule_specs) |f, spec| {
++        try s.beginObject();
++        try field(&s, "name", spec.name);
++        try s.objectField("default");
++        try s.print("{d}", .{@field(defaults, f.name)});
++        try s.objectField("min");
++        try s.print("{d}", .{spec.min});
++        try s.objectField("max");
++        try s.print("{d}", .{spec.max});
++        try field(&s, "unit", spec.unit);
++        try field(&s, "integer", spec.integer);
++        try field(&s, "note", spec.note);
++        try s.endObject();
++    }
++    try s.endArray();
++    try field(&s, "limitations", [_][]const u8{
++        "Synthetic illustrative model; not calibrated against any real neighborhood.",
++        "Independent of Legacy /world, Population and City state: it never reads or writes them.",
++        "Walking is straight-line at walk_m_per_min; there is no road graph, transit or weather.",
++        "Fixed counts of food, shop, park and job sites; defaults are tuned for about 240 residents.",
++        "Seed-matched forks reduce comparison noise; they do not establish real-world causation.",
++    });
++    try s.endObject();
++    return .{ .body = out.written() };
++}
++
++fn townJson(arena: Allocator, app: *App) !Reply {
++    var out: Io.Writer.Allocating = .init(arena);
++    var s: Stringify = .{ .writer = &out.writer };
++    const town = app.town;
++    try s.beginObject();
++    try s.objectField("seed");
++    try s.print("\"{d}\"", .{town.seed});
++    try s.objectField("townHash");
++    try writeHash(&s, town.hash());
++    try decimal(&s, "tileMetres", sim.tile_m);
++    try field(&s, "cols", sim.cols);
++    try field(&s, "rows", sim.rows);
++    try decimal(&s, "widthMetres", sim.width_m);
++    try decimal(&s, "heightMetres", sim.height_m);
++    try s.objectField("kinds");
++    try writeEnumNames(&s, sim.Kind);
++    try s.objectField("sites");
++    try s.beginArray();
++    for (town.sites) |site| {
++        try s.beginArray();
++        try s.write(@intFromEnum(site.kind));
++        try s.print("{d:.1}", .{site.x});
++        try s.print("{d:.1}", .{site.y});
++        try s.print("{d:.1}", .{site.size});
++        try s.endArray();
++    }
++    try s.endArray();
++    try s.endObject();
++    return .{ .body = out.written() };
++}
++
++fn stateJson(arena: Allocator, app: *App, advanced: ?bool, people: bool) !Reply {
++    var out: Io.Writer.Allocating = .init(arena);
++    var s: Stringify = .{ .writer = &out.writer };
++    const base_hash = app.baseline().stateHash();
++    try s.beginObject();
++    try field(&s, "schemaVersion", "hbl-zig-sim.state.v1");
++    try field(&s, "model", sim.model_id);
++    if (advanced) |a| try field(&s, "advanced", a);
++    try field(&s, "paused", app.paused);
++    try s.objectField("seed");
++    try s.print("\"{d}\"", .{app.seed});
++    try field(&s, "residents", app.resident_count);
++    try field(&s, "minute", app.baseline().minute);
++    try s.objectField("worlds");
++    try s.beginArray();
++    for (app.worlds.items) |*w| try writeWorld(&s, w, base_hash, people);
++    try s.endArray();
++    try s.endObject();
++    return .{ .body = out.written() };
++}
++
++fn writeWorld(s: *Stringify, w: *const sim.World, base_hash: u64, people: bool) !void {
++    const hash = w.stateHash();
++    try s.beginObject();
++    try field(s, "id", w.id);
++    try field(s, "label", w.label());
++    try field(s, "parent", w.parent);
++    try field(s, "forkedAtMinute", w.forked_at);
++    try field(s, "minute", w.minute);
++    try s.objectField("stateHash");
++    try writeHash(s, hash);
++    try field(s, "identicalToBaseline", hash == base_hash);
++    try s.objectField("rulesHash");
++    try writeHash(s, sim.rulesHash(w.rules));
++    try s.objectField("ruleChanges");
++    try writeRuleChanges(s, w.rules);
++    try s.objectField("metrics");
++    try writeMetrics(s, w.metrics(), w.counters);
++    if (people) {
++        const residents = w.residents.slice();
++        try s.objectField("people");
++        try s.beginArray();
++        for (residents.items(.x), residents.items(.y), residents.items(.mode), residents.items(.action)) |x, y, mode, action| {
++            try s.print("{d:.1}", .{x});
++            try s.print("{d:.1}", .{y});
++            try s.write(@intFromEnum(sim.activityOf(mode, action)));
++        }
++        try s.endArray();
++        // One level per site: fridge meals (home), stock (food/shop), litter (park).
++        const state = w.buildings.slice();
++        try s.objectField("levels");
++        try s.beginArray();
++        for (w.town.sites, state.items(.fridge), state.items(.stock), state.items(.litter)) |site, fridge, stock, litter| {
++            switch (site.kind) {
++                .home => try s.write(fridge),
++                .food, .shop => try s.write(stock),
++                .park => try s.print("{d:.0}", .{litter}),
++                .job => try s.write(0),
++            }
++        }
++        try s.endArray();
++    }
++    try s.endObject();
++}
++
++fn writeMetrics(s: *Stringify, m: sim.Metrics, c: sim.Counters) !void {
++    try s.beginObject();
++    try fixed(s, "mood", m.mood);
++    try s.objectField("needs");
++    try s.beginObject();
++    for (sim.need_names, m.needs) |name, v| try fixed(s, name, v);
++    try s.endObject();
++    try s.objectField("activity");
++    try s.beginObject();
++    inline for (std.meta.fields(sim.Activity), 0..) |f, i| try field(s, f.name, m.activity[i]);
++    try s.endObject();
++    try fixed(s, "meanMoney", m.mean_money);
++    try field(s, "brokeResidents", m.broke_residents);
++    try fixed(s, "businessCash", m.business_cash);
++    try field(s, "retailStock", m.retail_stock);
++    try fixed(s, "meanParkLitter", m.mean_park_litter);
++    try field(s, "emptyFridges", m.empty_fridges);
++    try s.objectField("totals");
++    try s.beginObject();
++    try field(s, "mealsHome", c.meals_home);
++    try field(s, "mealsOut", c.meals_out);
++    try field(s, "groceryTrips", c.grocery_trips);
++    try field(s, "parkVisits", c.park_visits);
++    try field(s, "cleanups", c.cleanups);
++    try field(s, "failedArrivals", c.failed_arrivals);
++    try field(s, "decisions", c.decisions);
++    try fixed(s, "wages", c.wages);
++    try fixed(s, "spending", c.spending);
++    try fixed(s, "vouchers", c.vouchers);
++    try s.endObject();
++    try s.endObject();
++}
++
++const compared = [_][]const u8{
++    "mood",         "hunger",         "energy",       "fun",            "social",
++    "meanMoney",    "brokeResidents", "emptyFridges", "mealsHome",      "mealsOut",
++    "groceryTrips", "parkVisits",     "cleanups",     "meanParkLitter", "failedArrivals",
++};
++
++fn comparable(w: *const sim.World) [compared.len]f64 {
++    const m = w.metrics();
++    const c = w.counters;
++    return .{
++        m.mood,                         m.needs[0],                       m.needs[1],                     m.needs[2],                  m.needs[3],
++        m.mean_money,                   @floatFromInt(m.broke_residents), @floatFromInt(m.empty_fridges), @floatFromInt(c.meals_home), @floatFromInt(c.meals_out),
++        @floatFromInt(c.grocery_trips), @floatFromInt(c.park_visits),     @floatFromInt(c.cleanups),      m.mean_park_litter,          @floatFromInt(c.failed_arrivals),
++    };
++}
++
++fn compareJson(arena: Allocator, app: *App) !Reply {
++    var out: Io.Writer.Allocating = .init(arena);
++    var s: Stringify = .{ .writer = &out.writer };
++    const base = app.baseline();
++    const base_hash = base.stateHash();
++    const base_values = comparable(base);
++    try s.beginObject();
++    try field(&s, "schemaVersion", "hbl-zig-sim.compare.v1");
++    try field(&s, "minute", base.minute);
++    try s.objectField("seed");
++    try s.print("\"{d}\"", .{app.seed});
++    try field(&s, "metrics", compared);
++    try s.objectField("worlds");
++    try s.beginArray();
++    for (app.worlds.items) |*w| {
++        const hash = w.stateHash();
++        const values = comparable(w);
++        try s.beginObject();
++        try field(&s, "id", w.id);
++        try field(&s, "label", w.label());
++        try s.objectField("ruleChanges");
++        try writeRuleChanges(&s, w.rules);
++        try s.objectField("stateHash");
++        try writeHash(&s, hash);
++        try field(&s, "identicalToBaseline", hash == base_hash);
++        try s.objectField("values");
++        try s.beginObject();
++        for (compared, values) |name, v| try fixed(&s, name, v);
++        try s.endObject();
++        try s.objectField("deltaVsBaseline");
++        try s.beginObject();
++        for (compared, values, base_values) |name, v, b| try fixed(&s, name, v - b);
++        try s.endObject();
++        try s.endObject();
++    }
++    try s.endArray();
++    try field(&s, "notes", [_][]const u8{
++        "Seed-matched: every world shares the town, seed and keyed draws, so differences come from rule changes and their consequences.",
++        "Synthetic and non-predictive; a delta is a model result, not evidence about a real neighborhood.",
++    });
++    try s.endObject();
++    return .{ .body = out.written() };
++}
++
++fn logJson(arena: Allocator, app: *App) !Reply {
++    var out: Io.Writer.Allocating = .init(arena);
++    var s: Stringify = .{ .writer = &out.writer };
++    try s.beginObject();
++    try field(&s, "schemaVersion", "hbl-zig-sim.log.v1");
++    try field(&s, "model", sim.model_id);
++    try field(&s, "rulesVersion", sim.rules_version);
++    try field(&s, "truncated", app.log_truncated);
++    try s.objectField("commands");
++    try s.beginArray();
++    for (app.log.items) |*cmd| {
++        try s.beginObject();
++        try field(&s, "seq", cmd.seq);
++        try field(&s, "minute", cmd.minute);
++        try field(&s, "kind", @tagName(cmd.kind));
++        switch (cmd.kind) {
++            .reset => {
++                try s.objectField("seed");
++                try s.print("\"{d}\"", .{cmd.seed});
++                try field(&s, "residents", cmd.residents);
++            },
++            .step => try field(&s, "minutes", cmd.minutes),
++            .fork => {
++                try field(&s, "from", cmd.from);
++                try field(&s, "world", cmd.world);
++                try field(&s, "label", cmd.label());
++                try s.objectField("ruleChanges");
++                try writeRuleChanges(&s, cmd.rules);
++            },
++            .drop => try field(&s, "world", cmd.from),
++            .pause, .@"resume" => {},
++        }
++        try s.endObject();
++    }
++    try s.endArray();
++    try s.endObject();
++    return .{ .body = out.written() };
++}
++
++fn writeRuleChanges(s: *Stringify, rules: sim.Rules) !void {
++    const defaults: sim.Rules = .{};
++    try s.beginObject();
++    inline for (std.meta.fields(sim.Rules)) |f| {
++        if (@field(rules, f.name) != @field(defaults, f.name)) {
++            try s.objectField(f.name);
++            try s.print("{d}", .{@field(rules, f.name)});
++        }
++    }
++    try s.endObject();
++}
++
++fn writeEnumNames(s: *Stringify, comptime E: type) !void {
++    try s.beginArray();
++    inline for (std.meta.fields(E)) |f| try s.write(f.name);
++    try s.endArray();
++}
++
++fn writeHash(s: *Stringify, hash: u64) !void {
++    try s.print("\"{x:0>16}\"", .{hash});
++}
++
++fn field(s: *Stringify, name: []const u8, value: anytype) !void {
++    try s.objectField(name);
++    try s.write(value);
++}
++
++fn decimal(s: *Stringify, name: []const u8, value: f32) !void {
++    try s.objectField(name);
++    try s.print("{d}", .{value});
++}
++
++fn fixed(s: *Stringify, name: []const u8, value: f64) !void {
++    try s.objectField(name);
++    try s.print("{d:.3}", .{value});
++}
++
++fn fail(arena: Allocator, status: http.Status, message: []const u8) !Reply {
++    var out: Io.Writer.Allocating = .init(arena);
++    var s: Stringify = .{ .writer = &out.writer };
++    try s.beginObject();
++    try field(&s, "error", message);
++    try s.endObject();
++    return .{ .status = status, .body = out.written() };
++}
++
++// ---------------------------------------------------------------------------
++// Small request helpers
++// ---------------------------------------------------------------------------
++
++fn eql(a: []const u8, b: []const u8) bool {
++    return std.mem.eql(u8, a, b);
++}
++
++fn queryValue(query: []const u8, key: []const u8) ?[]const u8 {
++    var pairs = std.mem.splitScalar(u8, query, '&');
++    while (pairs.next()) |pair| {
++        const eq = std.mem.indexOfScalar(u8, pair, '=') orelse continue;
++        if (eql(pair[0..eq], key)) return pair[eq + 1 ..];
++    }
++    return null;
++}
++
++fn flag(query: []const u8, key: []const u8, default: bool) bool {
++    const value = queryValue(query, key) orelse return default;
++    return !(eql(value, "0") or eql(value, "false"));
++}
++
++fn headerValue(arena: Allocator, request: *const http.Server.Request, name: []const u8) !?[]const u8 {
++    var it = request.iterateHeaders();
++    while (it.next()) |header| {
++        if (std.ascii.eqlIgnoreCase(header.name, name)) return try arena.dupe(u8, header.value);
++    }
++    return null;
++}
++
++/// Pages served from another localhost port (the HBL Bun server on :3000)
++/// may call this API from the browser. Nothing else gets CORS headers.
++fn allowedOrigin(origin: ?[]const u8) ?[]const u8 {
++    const value = origin orelse return null;
++    for ([_][]const u8{ "http://localhost:", "http://127.0.0.1:", "http://[::1]:" }) |prefix| {
++        if (!std.mem.startsWith(u8, value, prefix)) continue;
++        const port = value[prefix.len..];
++        if (port.len == 0 or port.len > 5) return null;
++        for (port) |ch| if (!std.ascii.isDigit(ch)) return null;
++        return value;
++    }
++    return null;
++}
++
++fn jsonNumber(value: std.json.Value) ?f64 {
++    return switch (value) {
++        .integer => |n| @floatFromInt(n),
++        .float => |f| f,
++        .number_string => |text| std.fmt.parseFloat(f64, text) catch null,
++        else => null,
++    };
++}
++
++fn jsonU32(value: std.json.Value) ?u32 {
++    return switch (value) {
++        .integer => |n| std.math.cast(u32, n),
++        else => null,
++    };
++}
++
++test {
++    _ = @import("sim.zig");
++    _ = @import("app.zig");
++}
++
++test "localhost origins only" {
++    try std.testing.expectEqualStrings("http://localhost:3000", allowedOrigin("http://localhost:3000").?);
++    try std.testing.expectEqualStrings("http://127.0.0.1:3100", allowedOrigin("http://127.0.0.1:3100").?);
++    try std.testing.expect(allowedOrigin("http://localhost:3000.evil.example") == null);
++    try std.testing.expect(allowedOrigin("https://happybearlandia.fly.dev") == null);
++    try std.testing.expect(allowedOrigin(null) == null);
++}
++
++test "query parsing" {
++    try std.testing.expectEqualStrings("60", queryValue("people=0&minutes=60", "minutes").?);
++    try std.testing.expect(queryValue("minutes", "minutes") == null);
++    try std.testing.expect(!flag("people=0", "people", true));
++    try std.testing.expect(flag("", "people", true));
++}
+diff --git a/zig-sim/src/sim.zig b/zig-sim/src/sim.zig
+new file mode 100644
+index 0000000..ad0288f
+--- /dev/null
++++ b/zig-sim/src/sim.zig
+@@ -0,0 +1,962 @@
++//! HappyBearLandia Zig neighborhood model: `zig-neighborhood.v1`.
++//!
++//! A headless, deterministic re-implementation of the Legacy World needs loop
++//! (world/sim.js) for fast local experiments and rule forks. It is an
++//! independent synthetic model: it never reads or writes Legacy, Population or
++//! City state and makes no empirical claims. ODD description:
++//! docs/models/zig-neighborhood.md.
++//!
++//! Determinism contract
++//! - Every random draw is a pure function of (seed, purpose, entity, key). There
++//!   is no sequential RNG cursor, so a fork keeps sharing its parent's draws.
++//! - A fork with identical rules therefore stays byte-identical to its parent,
++//!   and a fork with changed rules diverges only through their consequences.
++//! - Residents update in index order every minute. Shared stock, fridge and
++//!   litter mutations make that order significant, as in Legacy.
++//! - Only IEEE-754 basic arithmetic and sqrt are used (no transcendental
++//!   functions), and Zig's default strict float mode is kept.
++
++const std = @import("std");
++const Allocator = std.mem.Allocator;
++
++pub const model_id = "zig-neighborhood.v1";
++pub const rules_version = "zig-neighborhood-rules.v1";
++
++// ---------------------------------------------------------------------------
++// Scales: 1 step = 1 model minute; space in local metres.
++// ---------------------------------------------------------------------------
++
++pub const tile_m: f32 = 25;
++pub const cols = 24;
++pub const rows = 15;
++pub const width_m: f32 = tile_m * cols;
++pub const height_m: f32 = tile_m * rows;
++/// 06:00 on day 0, the WorldRuntime `initialMinute` convention. It is an
++/// offset, not simulated prehistory.
++pub const start_minute: u32 = 6 * 60;
++pub const max_step_minutes: u32 = 1440;
++pub const max_residents: u32 = 5000;
++pub const no_job: u16 = std.math.maxInt(u16);
++pub const never: u32 = std.math.maxInt(u32);
++
++const grocery_stock_units: i32 = 5;
++const restock_minute_of_day: u32 = 6 * 60;
++/// Fixed numbers of non-home sites; homes scale with the population.
++const site_counts = [_]usize{ 0, 5, 4, 5, 8 };
++
++pub const Kind = enum(u8) { home, food, shop, park, job };
++pub const kind_count = @typeInfo(Kind).@"enum".fields.len;
++
++pub const Action = enum(u8) { idle, sleep, eat_home, relax_home, work, eat_out, groceries, play_park, clean_park };
++pub const Mode = enum(u8) { idle, moving, doing };
++pub const Trait = enum(u8) { foodie, homebody, social_butterfly, outdoorsy, saver, workaholic };
++const trait_count = @typeInfo(Trait).@"enum".fields.len;
++
++/// Needs are stored as [hunger, energy, fun, social], each in [0, 100].
++pub const need_names = [_][]const u8{ "hunger", "energy", "fun", "social" };
++const hunger = 0;
++const energy = 1;
++const fun = 2;
++const social = 3;
++
++pub const Activity = enum(u8) { sleeping, eating, working, shopping, park, cleaning, relaxing, walking, idle };
++pub const activity_count = @typeInfo(Activity).@"enum".fields.len;
++
++pub fn activityOf(mode: Mode, action: Action) Activity {
++    return switch (mode) {
++        .moving => .walking,
++        .idle => .idle,
++        .doing => switch (action) {
++            .idle => .idle,
++            .sleep => .sleeping,
++            .eat_home, .eat_out => .eating,
++            .relax_home => .relaxing,
++            .work => .working,
++            .groceries => .shopping,
++            .play_park => .park,
++            .clean_park => .cleaning,
++        },
++    };
++}
++
++// ---------------------------------------------------------------------------
++// Rules: the fork surface. Defaults reproduce Legacy constants where they exist.
++// ---------------------------------------------------------------------------
++
++pub const Rules = struct {
++    hunger_decay: f32 = 0.09,
++    energy_decay: f32 = 0.045,
++    fun_decay: f32 = 0.05,
++    social_decay: f32 = 0.04,
++    sleep_hunger_decay: f32 = 0.04,
++    walk_m_per_min: f32 = 40,
++    wage_per_min: f32 = 0.3,
++    eat_out_cost: f32 = 12,
++    grocery_cost: f32 = 30,
++    grocery_fridge_meals: f32 = 6,
++    daily_restock: f32 = 120,
++    daily_voucher: f32 = 0,
++    litter_per_visit: f32 = 2,
++    cleanup_amount: f32 = 40,
++    cleanup_threshold: f32 = 45,
++    choice_noise: f32 = 0.3,
++};
++
++pub const RuleSpec = struct {
++    name: []const u8,
++    min: f32,
++    max: f32,
++    unit: []const u8,
++    integer: bool = false,
++    note: []const u8,
++};
++
++pub const rule_specs = [_]RuleSpec{
++    .{ .name = "hunger_decay", .min = 0, .max = 1, .unit = "need points/min", .note = "Legacy DECAY.hunger" },
++    .{ .name = "energy_decay", .min = 0, .max = 1, .unit = "need points/min", .note = "Legacy DECAY.energy" },
++    .{ .name = "fun_decay", .min = 0, .max = 1, .unit = "need points/min", .note = "Legacy DECAY.fun" },
++    .{ .name = "social_decay", .min = 0, .max = 1, .unit = "need points/min", .note = "Legacy DECAY.social" },
++    .{ .name = "sleep_hunger_decay", .min = 0, .max = 1, .unit = "need points/min", .note = "Hunger decay while asleep (Legacy 0.04)" },
++    .{ .name = "walk_m_per_min", .min = 10, .max = 120, .unit = "m/min", .note = "Legacy walking pace is 40 m/min (2.4 km/h)" },
++    .{ .name = "wage_per_min", .min = 0, .max = 5, .unit = "$/min", .note = "Legacy pay while working" },
++    .{ .name = "eat_out_cost", .min = 0, .max = 100, .unit = "$", .note = "Price of a restaurant meal (Legacy 12)" },
++    .{ .name = "grocery_cost", .min = 0, .max = 200, .unit = "$", .note = "Price of a grocery trip (Legacy 30)" },
++    .{ .name = "grocery_fridge_meals", .min = 1, .max = 20, .unit = "meals", .integer = true, .note = "Meals one grocery trip adds to the home fridge (Legacy 6)" },
++    .{ .name = "daily_restock", .min = 0, .max = 400, .unit = "units", .integer = true, .note = "Food and shop stock floor restored at 06:00 (synthetic)" },
++    .{ .name = "daily_voucher", .min = 0, .max = 50, .unit = "$/resident/day", .note = "Cash paid to every resident at 06:00 (synthetic; not HBL's household voucher)" },
++    .{ .name = "litter_per_visit", .min = 0, .max = 20, .unit = "litter points", .note = "Park litter per visit; outdoorsy residents add a quarter (Legacy 2)" },
++    .{ .name = "cleanup_amount", .min = 0, .max = 100, .unit = "litter points", .note = "Litter removed by one cleanup (Legacy 40)" },
++    .{ .name = "cleanup_threshold", .min = 0, .max = 100, .unit = "litter points", .note = "Litter above which cleanup is offered (Legacy 45)" },
++    .{ .name = "choice_noise", .min = 0, .max = 1, .unit = "fraction", .note = "Width of keyed multiplicative choice noise (Legacy 0.85-1.15 = 0.3)" },
++};
++
++comptime {
++    // Adding a rule without describing its bounds is a compile error.
++    const fields = std.meta.fields(Rules);
++    if (fields.len != rule_specs.len) @compileError("rule_specs must describe every Rules field");
++    for (fields, rule_specs) |field, spec| {
++        if (!std.mem.eql(u8, field.name, spec.name)) @compileError("rule_specs order differs at " ++ field.name);
++        const default = field.defaultValue().?;
++        if (default < spec.min or default > spec.max) @compileError("default outside bounds: " ++ field.name);
++    }
++}
++
++pub const SetRule = enum { applied, clamped, unknown, invalid };
++
++/// Validated rule input: unknown names and non-finite values are rejected,
++/// finite values are rounded (integer rules) and clamped to declared bounds.
++pub fn setRule(rules: *Rules, name: []const u8, value: f64) SetRule {
++    inline for (std.meta.fields(Rules), rule_specs) |field, spec| {
++        if (std.mem.eql(u8, field.name, name)) {
++            if (!std.math.isFinite(value)) return .invalid;
++            const wide = if (spec.integer) @round(value) else value;
++            const bounded = std.math.clamp(wide, spec.min, spec.max);
++            @field(rules, field.name) = @floatCast(bounded);
++            return if (bounded != wide) .clamped else .applied;
++        }
++    }
++    return .unknown;
++}
++
++pub fn rulesHash(rules: Rules) u64 {
++    var h = std.hash.Wyhash.init(0x52554c45);
++    inline for (std.meta.fields(Rules)) |field| h.update(std.mem.asBytes(&@field(rules, field.name)));
++    return h.final();
++}
++
++// ---------------------------------------------------------------------------
++// Counter-based randomness: draw(seed, purpose, a, b) is a pure function.
++// ---------------------------------------------------------------------------
++
++pub const Purpose = enum(u64) { town = 1, needs, money, trait, job, shift, choice, fridge, litter };
++
++fn mix64(x: u64) u64 {
++    var z = x +% 0x9E3779B97F4A7C15;
++    z = (z ^ (z >> 30)) *% 0xBF58476D1CE4E5B9;
++    z = (z ^ (z >> 27)) *% 0x94D049BB133111EB;
++    return z ^ (z >> 31);
++}
++
++/// Uniform in [0, 1) with 24 bits of resolution.
++pub fn draw(seed: u64, purpose: Purpose, a: u64, b: u64) f32 {
++    const h = mix64(mix64(mix64(seed ^ @intFromEnum(purpose)) ^ a) ^ b);
++    return @as(f32, @floatFromInt(h >> 40)) * (1.0 / 16777216.0);
++}
++
++fn pick(u: f32, n: usize) usize {
++    const scaled: usize = @intFromFloat(u * @as(f32, @floatFromInt(n)));
++    return @min(scaled, n - 1);
++}
++
++// ---------------------------------------------------------------------------
++// Town: immutable geometry shared by the baseline and every fork.
++// ---------------------------------------------------------------------------
++
++pub const Site = struct { kind: Kind, x: f32, y: f32, size: f32 };
++pub const Span = struct { start: u16, len: u16 };
++
++pub const Town = struct {
++    seed: u64,
++    sites: []Site,
++    spans: [kind_count]Span,
++
++    /// Lots are tiles off the road grid (every 4th column, every 3rd row).
++    /// Food, shop, park and job sites are fixed counts; there is one home per
++    /// three residents, capped by the lots left over.
++    pub fn generate(gpa: Allocator, seed: u64, residents: u32) !Town {
++        var lots: [cols * rows]u16 = undefined;
++        var lot_count: usize = 0;
++        for (0..rows) |r| {
++            for (0..cols) |c| {
++                if (c % 4 != 0 and r % 3 != 0) {
++                    lots[lot_count] = @intCast(r * cols + c);
++                    lot_count += 1;
++                }
++            }
++        }
++        var i = lot_count;
++        while (i > 1) {
++            i -= 1;
++            std.mem.swap(u16, &lots[i], &lots[pick(draw(seed, .town, i, 0), i + 1)]);
++        }
++
++        var fixed: usize = 0;
++        for (site_counts) |n| fixed += n;
++        const wanted_homes: usize = @max(1, (@as(usize, residents) + 2) / 3);
++        var counts = site_counts;
++        counts[@intFromEnum(Kind.home)] = @min(wanted_homes, lot_count - fixed);
++
++        var total: usize = 0;
++        for (counts) |n| total += n;
++        const sites = try gpa.alloc(Site, total);
++        var town: Town = .{ .seed = seed, .sites = sites, .spans = undefined };
++
++        // Non-home kinds take the first shuffled lots; homes take the rest.
++        var next_fixed_lot: usize = 0;
++        var next_home_lot: usize = fixed;
++        var out: usize = 0;
++        for (counts, 0..) |n, k| {
++            const kind: Kind = @enumFromInt(k);
++            town.spans[k] = .{ .start = @intCast(out), .len = @intCast(n) };
++            for (0..n) |_| {
++                const lot = if (kind == .home) &next_home_lot else &next_fixed_lot;
++                const tile = lots[lot.*];
++                lot.* += 1;
++                const c: f32 = @floatFromInt(tile % cols);
++                const r: f32 = @floatFromInt(tile / cols);
++                sites[out] = .{
++                    .kind = kind,
++                    .x = (c + 0.5) * tile_m,
++                    .y = (r + 0.5) * tile_m,
++                    .size = tile_m * @as(f32, if (kind == .park) 0.92 else if (kind == .home) 0.56 else 0.74),
++                };
++                out += 1;
++            }
++        }
++        return town;
++    }
++
++    pub fn deinit(self: *Town, gpa: Allocator) void {
++        gpa.free(self.sites);
++        self.* = undefined;
++    }
++
++    pub fn span(self: *const Town, kind: Kind) Span {
++        return self.spans[@intFromEnum(kind)];
++    }
++
++    pub fn hash(self: *const Town) u64 {
++        var h = std.hash.Wyhash.init(0x544f574e);
++        h.update(std.mem.asBytes(&self.seed));
++        for (self.sites) |site| {
++            h.update(std.mem.asBytes(&site.kind));
++            h.update(std.mem.asBytes(&site.x));
++            h.update(std.mem.asBytes(&site.y));
++            h.update(std.mem.asBytes(&site.size));
++        }
++        return h.final();
++    }
++};
++
++// ---------------------------------------------------------------------------
++// World state (struct-of-arrays) and the minute loop.
++// ---------------------------------------------------------------------------
++
++pub const Resident = struct {
++    x: f32,
++    y: f32,
++    tx: f32,
++    ty: f32,
++    needs: [4]f32,
++    money: f32,
++    home: u16,
++    job: u16,
++    target: u16,
++    shift_start: u16,
++    shift_len: u16,
++    until: u32,
++    last_work_day: u32,
++    action: Action,
++    mode: Mode,
++    trait: Trait,
++};
++
++pub const BuildingState = struct {
++    fridge: i32,
++    stock: i32,
++    litter: f32,
++    cash: f32,
++};
++
++pub const Counters = struct {
++    meals_home: u32 = 0,
++    meals_out: u32 = 0,
++    grocery_trips: u32 = 0,
++    park_visits: u32 = 0,
++    cleanups: u32 = 0,
++    failed_arrivals: u32 = 0,
++    decisions: u32 = 0,
++    wages: f64 = 0,
++    spending: f64 = 0,
++    vouchers: f64 = 0,
++};
++
++pub const Metrics = struct {
++    minute: u32,
++    residents: u32,
++    needs: [4]f64,
++    mood: f64,
++    activity: [activity_count]u32,
++    mean_money: f64,
++    broke_residents: u32,
++    business_cash: f64,
++    retail_stock: i64,
++    mean_park_litter: f64,
++    empty_fridges: u32,
++};
++
++pub const max_label = 48;
++
++const Choice = struct { action: Action = .idle, building: u16 = 0, score: f32 = -1 };
++
++pub const World = struct {
++    id: u32,
++    label_buf: [max_label]u8 = undefined,
++    label_len: u8 = 0,
++    parent: ?u32 = null,
++    forked_at: u32 = start_minute,
++    rules: Rules,
++    town: *const Town,
++    minute: u32 = start_minute,
++    residents: std.MultiArrayList(Resident) = .empty,
++    buildings: std.MultiArrayList(BuildingState) = .empty,
++    counters: Counters = .{},
++
++    pub fn init(gpa: Allocator, id: u32, name: []const u8, town: *const Town, resident_count: u32, rules: Rules) !World {
++        var w: World = .{ .id = id, .rules = rules, .town = town };
++        w.setLabel(name);
++        errdefer w.deinit(gpa);
++        const seed = town.seed;
++
++        try w.buildings.ensureTotalCapacity(gpa, town.sites.len);
++        for (town.sites, 0..) |site, b| {
++            w.buildings.appendAssumeCapacity(.{
++                .fridge = if (site.kind == .home) 2 + @as(i32, @intCast(pick(draw(seed, .fridge, b, 0), 5))) else 0,
++                .stock = if (site.kind == .food or site.kind == .shop) @intFromFloat(rules.daily_restock) else 0,
++                .litter = if (site.kind == .park) draw(seed, .litter, b, 0) * 30 else 0,
++                .cash = 0,
++            });
++        }
++
++        const homes = town.span(.home);
++        const jobs = town.span(.job);
++        const shift_starts = [_]u16{ 7 * 60, 8 * 60, 9 * 60, 14 * 60 };
++        try w.residents.ensureTotalCapacity(gpa, resident_count);
++        for (0..resident_count) |i| {
++            const home: u16 = @intCast(homes.start + i % homes.len);
++            const site = town.sites[home];
++            var needs: [4]f32 = undefined;
++            for (&needs, 0..) |*need, k| need.* = 40 + draw(seed, .needs, i, k) * 50;
++            const employed = jobs.len > 0 and draw(seed, .job, i, 0) < 0.75;
++            w.residents.appendAssumeCapacity(.{
++                .x = site.x,
++                .y = site.y,
++                .tx = site.x,
++                .ty = site.y,
++                .needs = needs,
++                .money = 60 + draw(seed, .money, i, 0) * 180,
++                .home = home,
++                .job = if (employed) @intCast(jobs.start + pick(draw(seed, .job, i, 1), jobs.len)) else no_job,
++                .target = home,
++                .shift_start = shift_starts[pick(draw(seed, .shift, i, 0), shift_starts.len)],
++                .shift_len = if (draw(seed, .shift, i, 1) < 0.5) 480 else 360,
++                .until = 0,
++                .last_work_day = never,
++                .action = .idle,
++                .mode = .idle,
++                .trait = @enumFromInt(pick(draw(seed, .trait, i, 0), trait_count)),
++            });
++        }
++        return w;
++    }
++
++    /// Deep copy for a fork. The copy records its parent and fork minute.
++    pub fn clone(self: *const World, gpa: Allocator, id: u32) !World {
++        var copy = self.*;
++        copy.id = id;
++        copy.parent = self.id;
++        copy.forked_at = self.minute;
++        copy.residents = try self.residents.clone(gpa);
++        errdefer copy.residents.deinit(gpa);
++        copy.buildings = try self.buildings.clone(gpa);
++        return copy;
++    }
++
++    pub fn deinit(self: *World, gpa: Allocator) void {
++        self.residents.deinit(gpa);
++        self.buildings.deinit(gpa);
++        self.* = undefined;
++    }
++
++    pub fn setLabel(self: *World, text: []const u8) void {
++        const n = @min(text.len, max_label);
++        @memcpy(self.label_buf[0..n], text[0..n]);
++        self.label_len = @intCast(n);
++    }
++
++    pub fn label(self: *const World) []const u8 {
++        return self.label_buf[0..self.label_len];
++    }
++
++    /// Advance whole model minutes. Zero is a no-op; callers bound the size.
++    pub fn step(self: *World, minutes: u32) void {
++        for (0..minutes) |_| self.tickMinute();
++    }
++
++    fn tickMinute(self: *World) void {
++        const m = self.minute % 1440;
++        const day = self.minute / 1440;
++        if (m == restock_minute_of_day) self.morning();
++        var people = self.residents.slice();
++        for (0..people.len) |i| {
++            var r = people.get(i);
++            self.updateResident(&r, i, m, day);
++            people.set(i, r);
++        }
++        self.minute += 1;
++    }
++
++    /// 06:00: retail restock floor and the optional voucher.
++    fn morning(self: *World) void {
++        const floor: i32 = @intFromFloat(self.rules.daily_restock);
++        const stock = self.buildings.items(.stock);
++        for (self.town.sites, stock) |site, *s| {
++            if (site.kind == .food or site.kind == .shop) s.* = @max(s.*, floor);
++        }
++        if (self.rules.daily_voucher > 0) {
++            for (self.residents.items(.money)) |*money| money.* += self.rules.daily_voucher;
++            self.counters.vouchers += @as(f64, self.rules.daily_voucher) * @as(f64, @floatFromInt(self.residents.len));
++        }
++    }
++
++    fn updateResident(self: *World, r: *Resident, i: usize, m: u32, day: u32) void {
++        const rules = &self.rules;
++        const doing = r.mode == .doing and r.action != .idle;
++        const gains = actionRates(r.action);
++        const decay = [4]f32{
++            if (doing and r.action == .sleep) rules.sleep_hunger_decay else rules.hunger_decay,
++            rules.energy_decay,
++            rules.fun_decay,
++            rules.social_decay,
++        };
++        inline for (0..4) |k| {
++            var rate = -decay[k];
++            if (doing) {
++                var gain = gains[k];
++                if (k == fun and r.action == .play_park) gain *= litterFactor(self.buildings.items(.litter)[r.target]);
++                rate += gain;
++            }
++            r.needs[k] = std.math.clamp(r.needs[k] + rate, 0, 100);
++        }
++        if (doing and r.action == .work) {
++            r.money += rules.wage_per_min;
++            self.counters.wages += rules.wage_per_min;
++        }
++
++        switch (r.mode) {
++            .moving => {
++                const dx = r.tx - r.x;
++                const dy = r.ty - r.y;
++                const d = @sqrt(dx * dx + dy * dy);
++                if (d <= rules.walk_m_per_min) {
++                    r.x = r.tx;
++                    r.y = r.ty;
++                    self.begin(r, m, day);
++                } else {
++                    const f = rules.walk_m_per_min / d;
++                    r.x += dx * f;
++                    r.y += dy * f;
++                }
++            },
++            .doing => if (self.minute >= r.until) {
++                r.mode = .idle;
++                r.action = .idle;
++                self.decide(r, i, m, day);
++            },
++            .idle => self.decide(r, i, m, day),
++        }
++    }
++
++    /// Score every reachable advertisement and commit to the best one.
++    fn decide(self: *World, r: *Resident, i: usize, m: u32, day: u32) void {
++        self.counters.decisions += 1;
++        var best: Choice = .{};
++        for ([_]Action{ .sleep, .eat_home, .relax_home }) |a| self.consider(r, i, a, r.home, m, day, &best);
++        if (r.job != no_job) self.consider(r, i, .work, r.job, m, day, &best);
++        var near: [3]u16 = undefined;
++        for (self.nearest(.food, r.x, r.y, &near)) |b| self.consider(r, i, .eat_out, b, m, day, &best);
++        for (self.nearest(.shop, r.x, r.y, &near)) |b| self.consider(r, i, .groceries, b, m, day, &best);
++        for (self.nearest(.park, r.x, r.y, &near)) |b| {
++            self.consider(r, i, .play_park, b, m, day, &best);
++            self.consider(r, i, .clean_park, b, m, day, &best);
++        }
++        if (best.action == .idle) {
++            r.action = .idle;
++            r.mode = .doing;
++            r.until = self.minute + 15;
++            return;
++        }
++        r.action = best.action;
++        r.target = best.building;
++        const site = self.town.sites[best.building];
++        const dx = site.x - r.x;
++        const dy = site.y - r.y;
++        if (dx * dx + dy * dy < 0.25) {
++            self.begin(r, m, day);
++        } else {
++            r.mode = .moving;
++            r.tx = site.x;
++            r.ty = site.y;
++        }
++    }
++
++    fn consider(self: *World, r: *const Resident, i: usize, a: Action, b: u16, m: u32, day: u32, best: *Choice) void {
++        if (!self.available(r, a, b, m, day)) return;
++        const s = self.score(r, i, a, b, m);
++        if (s > best.score) best.* = .{ .action = a, .building = b, .score = s };
++    }
++
++    fn available(self: *const World, r: *const Resident, a: Action, b: u16, m: u32, day: u32) bool {
++        const state = self.buildings.get(b);
++        const shift_end = @as(u32, r.shift_start) + r.shift_len;
++        return switch (a) {
++            .idle => false,
++            .sleep, .relax_home => true,
++            .eat_home => state.fridge > 0,
++            .work => r.job != no_job and r.last_work_day != day and day % 7 < 5 and m + 60 >= r.shift_start and m < shift_end,
++            .eat_out => isOpen(m) and state.stock > 0 and r.money >= self.rules.eat_out_cost,
++            .groceries => isOpen(m) and state.stock >= grocery_stock_units and r.money >= self.rules.grocery_cost,
++            .play_park => isDaytime(m),
++            .clean_park => isDaytime(m) and state.litter > self.rules.cleanup_threshold,
++        };
++    }
++
++    fn duration(self: *const World, r: *const Resident, a: Action, m: u32) u32 {
++        _ = self;
++        return switch (a) {
++            .idle => 15,
++            .sleep => @intFromFloat(std.math.clamp(@round((100 - r.needs[energy]) / 0.25), 60, 540)),
++            .work => @max(1, (@as(u32, r.shift_start) + r.shift_len) -| m),
++            .eat_home => 30,
++            .relax_home => 60,
++            .eat_out => 35,
++            .groceries => 25,
++            .play_park => 60,
++            .clean_park => 40,
++        };
++    }
++
++    /// Legacy utility: need gain weighted by urgency, plus obligations, a
++    /// distance discount, trait multipliers and keyed noise.
++    fn score(self: *const World, r: *const Resident, i: usize, a: Action, b: u16, m: u32) f32 {
++        const minutes: f32 = @floatFromInt(self.duration(r, a, m));
++        const rates = actionRates(a);
++        const state = self.buildings.get(b);
++        const advert: [4]f32 = switch (a) {
++            .groceries => .{ if (self.buildings.items(.fridge)[r.home] < 3) 40 else 5, 0, 0, 0 },
++            .clean_park => .{ 0, 0, 25, 15 },
++            else => .{ 0, 0, 0, 0 },
++        };
++        var s: f32 = 0;
++        inline for (0..4) |k| {
++            var rate = rates[k];
++            if (k == fun and a == .play_park) rate *= litterFactor(state.litter);
++            const gain = @min(100 - r.needs[k], @max(0, rate * minutes)) + advert[k];
++            const weight: f32 = if (k == social and r.trait == .social_butterfly) 1.5 else 1;
++            s += gain * urgency(r.needs[k]) * weight;
++        }
++        switch (a) {
++            .work => {
++                if (m + 30 >= r.shift_start and m < @as(u32, r.shift_start) + r.shift_len) s += @as(f32, if (r.trait == .workaholic) 80 else 50);
++                if (r.needs[hunger] < 12 or r.needs[energy] < 8) s *= 0.2;
++            },
++            .sleep => {
++                if (m >= 22 * 60 or m < 6 * 60) s += 40;
++                if (r.needs[energy] > 75) s *= 0.1;
++                if (m >= 7 * 60 and m < 21 * 60 and r.needs[energy] > 30) s = 0;
++            },
++            .relax_home => s += 0.3,
++            // Legacy's visit_business price response, referenced to the Legacy
++            // prices, so default prices leave scores unchanged.
++            .eat_out => s *= priceFactor(12, self.rules.eat_out_cost),
++            .groceries => s *= priceFactor(30, self.rules.grocery_cost),
++            else => {},
++        }
++        const site = self.town.sites[b];
++        const dx = site.x - r.x;
++        const dy = site.y - r.y;
++        s /= 1 + @sqrt(dx * dx + dy * dy) / 250;
++        s *= traitBonus(r.trait, a);
++        const noise = self.rules.choice_noise;
++        const u = draw(self.town.seed, .choice, (@as(u64, i) << 32) | self.minute, (@as(u64, @intFromEnum(a)) << 16) | b);
++        return s * ((1 - noise / 2) + u * noise);
++    }
++
++    /// Start the committed action at its site, or record a failed arrival when
++    /// it is no longer available (sold out, closed, shift over).
++    fn begin(self: *World, r: *Resident, m: u32, day: u32) void {
++        const a = r.action;
++        const b = r.target;
++        if (!self.available(r, a, b, m, day)) {
++            self.counters.failed_arrivals += 1;
++            r.action = .idle;
++            r.mode = .idle;
++            return;
++        }
++        const rules = self.rules;
++        const fridge = self.buildings.items(.fridge);
++        const stock = self.buildings.items(.stock);
++        const cash = self.buildings.items(.cash);
++        const litter = self.buildings.items(.litter);
++        switch (a) {
++            .eat_home => {
++                fridge[b] -= 1;
++                self.counters.meals_home += 1;
++            },
++            .eat_out => {
++                stock[b] -= 1;
++                cash[b] += rules.eat_out_cost;
++                r.money -= rules.eat_out_cost;
++                self.counters.meals_out += 1;
++                self.counters.spending += rules.eat_out_cost;
++            },
++            .groceries => {
++                stock[b] -= grocery_stock_units;
++                cash[b] += rules.grocery_cost;
++                r.money -= rules.grocery_cost;
++                fridge[r.home] += @intFromFloat(rules.grocery_fridge_meals);
++                self.counters.grocery_trips += 1;
++                self.counters.spending += rules.grocery_cost;
++            },
++            .play_park => {
++                const added = if (r.trait == .outdoorsy) rules.litter_per_visit * 0.25 else rules.litter_per_visit;
++                litter[b] = @min(100, litter[b] + added);
++                self.counters.park_visits += 1;
++            },
++            .clean_park => {
++                litter[b] = @max(0, litter[b] - rules.cleanup_amount);
++                self.counters.cleanups += 1;
++            },
++            .work => r.last_work_day = day,
++            .idle, .sleep, .relax_home => {},
++        }
++        r.mode = .doing;
++        r.until = self.minute + self.duration(r, a, m);
++    }
++
++    /// Up to three nearest sites of a kind, ties broken by site index.
++    fn nearest(self: *const World, kind: Kind, x: f32, y: f32, out: *[3]u16) []const u16 {
++        const sp = self.town.span(kind);
++        var best_d: [3]f32 = undefined;
++        var n: usize = 0;
++        for (sp.start..sp.start + sp.len) |b| {
++            const site = self.town.sites[b];
++            const d = (site.x - x) * (site.x - x) + (site.y - y) * (site.y - y);
++            var pos = n;
++            if (pos == 3) {
++                if (d >= best_d[2]) continue;
++                pos = 2;
++            }
++            while (pos > 0 and d < best_d[pos - 1]) : (pos -= 1) {
++                best_d[pos] = best_d[pos - 1];
++                out[pos] = out[pos - 1];
++            }
++            best_d[pos] = d;
++            out[pos] = @intCast(b);
++            if (n < 3) n += 1;
++        }
++        return out[0..n];
++    }
++
++    pub fn metrics(self: *const World) Metrics {
++        var out: Metrics = .{
++            .minute = self.minute,
++            .residents = @intCast(self.residents.len),
++            .needs = .{ 0, 0, 0, 0 },
++            .mood = 0,
++            .activity = @splat(0),
++            .mean_money = 0,
++            .broke_residents = 0,
++            .business_cash = 0,
++            .retail_stock = 0,
++            .mean_park_litter = 0,
++            .empty_fridges = 0,
++        };
++        const people = self.residents.slice();
++        for (people.items(.needs), people.items(.money), people.items(.mode), people.items(.action)) |needs, money, mode, action| {
++            for (&out.needs, needs) |*sum, v| sum.* += v;
++            out.mean_money += money;
++            if (money < self.rules.eat_out_cost) out.broke_residents += 1;
++            out.activity[@intFromEnum(activityOf(mode, action))] += 1;
++        }
++        const n: f64 = @floatFromInt(@max(1, people.len));
++        for (&out.needs) |*v| v.* /= n;
++        out.mood = (out.needs[0] + out.needs[1] + out.needs[2] + out.needs[3]) / 4;
++        out.mean_money /= n;
++
++        var parks: f64 = 0;
++        const state = self.buildings.slice();
++        for (self.town.sites, state.items(.fridge), state.items(.stock), state.items(.litter), state.items(.cash)) |site, fridge, stock, litter, cash| {
++            switch (site.kind) {
++                .home => {
++                    if (fridge <= 0) out.empty_fridges += 1;
++                },
++                .food, .shop => {
++                    out.retail_stock += stock;
++                    out.business_cash += cash;
++                },
++                .park => {
++                    out.mean_park_litter += litter;
++                    parks += 1;
++                },
++                .job => {},
++            }
++        }
++        if (parks > 0) out.mean_park_litter /= parks;
++        return out;
++    }
++
++    /// Hash of the dynamic state only (clock, residents, building state,
++    /// counters). Rules are reported separately by rulesHash, so equal hashes
++    /// mean the simulated behaviour is identical.
++    pub fn stateHash(self: *const World) u64 {
++        var h = std.hash.Wyhash.init(0x48424c5a);
++        h.update(std.mem.asBytes(&self.minute));
++        const people = self.residents.slice();
++        inline for (std.meta.fields(Resident)) |field| {
++            h.update(std.mem.sliceAsBytes(people.items(@field(std.MultiArrayList(Resident).Field, field.name))));
++        }
++        const state = self.buildings.slice();
++        inline for (std.meta.fields(BuildingState)) |field| {
++            h.update(std.mem.sliceAsBytes(state.items(@field(std.MultiArrayList(BuildingState).Field, field.name))));
++        }
++        inline for (std.meta.fields(Counters)) |field| h.update(std.mem.asBytes(&@field(self.counters, field.name)));
++        return h.final();
++    }
++};
++
++fn actionRates(a: Action) [4]f32 {
++    // [hunger, energy, fun, social] gained per minute while doing the action.
++    return switch (a) {
++        .idle => .{ 0, 0, 0, 0 },
++        .sleep => .{ 0, 0.25, 0, 0 },
++        .eat_home => .{ 2.6, 0, 0, 0.2 },
++        .relax_home => .{ 0, 0, 0.55, 0.15 },
++        .work => .{ 0, -0.01, -0.02, 0.06 },
++        .eat_out => .{ 2.6, 0, 0.3, 0.6 },
++        .groceries => .{ 0, 0, 0, 0.2 },
++        .play_park => .{ 0, 0, 1.0, 0.6 },
++        .clean_park => .{ 0, 0, 0.25, 0.3 },
++    };
++}
++
++fn traitBonus(t: Trait, a: Action) f32 {
++    return switch (t) {
++        .foodie => if (a == .eat_out) 1.6 else 1,
++        .homebody => switch (a) {
++            .relax_home => 1.5,
++            .eat_home => 1.3,
++            .play_park => 0.7,
++            else => 1,
++        },
++        .social_butterfly => switch (a) {
++            .eat_out => 1.3,
++            .play_park => 1.4,
++            else => 1,
++        },
++        .outdoorsy => switch (a) {
++            .play_park => 1.7,
++            .clean_park => 1.8,
++            else => 1,
++        },
++        .saver => switch (a) {
++            .eat_out => 0.5,
++            .eat_home => 1.4,
++            else => 1,
++        },
++        .workaholic => 1,
++    };
++}
++
++/// Sims-style curve: a need at 20 matters far more than a need at 70.
++fn urgency(v: f32) f32 {
++    const d = (100 - v) / 100;
++    return d * d;
++}
++
++fn priceFactor(reference: f32, price: f32) f32 {
++    return @min(2, reference / @max(1, price));
++}
++
++fn litterFactor(litter: f32) f32 {
++    return 1 - litter / 140;
++}
++
++fn isDaytime(m: u32) bool {
++    return m >= 7 * 60 and m < 21 * 60;
++}
++
++fn isOpen(m: u32) bool {
++    return m >= 7 * 60 and m < 22 * 60;
++}
++
++// ---------------------------------------------------------------------------
++// Tests: replay, fork isolation, invariants and rule validation.
++// ---------------------------------------------------------------------------
++
++const testing = std.testing;
++
++fn testWorld(town: *const Town, rules: Rules) !World {
++    return World.init(testing.allocator, 0, "baseline", town, 240, rules);
++}
++
++test "same seed and steps replay to the same state; another seed does not" {
++    var town = try Town.generate(testing.allocator, 42, 240);
++    defer town.deinit(testing.allocator);
++    var a = try testWorld(&town, .{});
++    defer a.deinit(testing.allocator);
++    var b = try testWorld(&town, .{});
++    defer b.deinit(testing.allocator);
++    a.step(1500);
++    b.step(700);
++    b.step(800);
++    try testing.expectEqual(a.stateHash(), b.stateHash());
++
++    var other_town = try Town.generate(testing.allocator, 43, 240);
++    defer other_town.deinit(testing.allocator);
++    var c = try testWorld(&other_town, .{});
++    defer c.deinit(testing.allocator);
++    c.step(1500);
++    try testing.expect(a.stateHash() != c.stateHash());
++}
++
++test "a fork with identical rules stays byte-identical; changed rules diverge" {
++    var town = try Town.generate(testing.allocator, 7, 240);
++    defer town.deinit(testing.allocator);
++    var base = try testWorld(&town, .{});
++    defer base.deinit(testing.allocator);
++    base.step(300);
++
++    var same = try base.clone(testing.allocator, 1);
++    defer same.deinit(testing.allocator);
++    var cheap = try base.clone(testing.allocator, 2);
++    defer cheap.deinit(testing.allocator);
++    try testing.expectEqual(SetRule.applied, setRule(&cheap.rules, "eat_out_cost", 2));
++    try testing.expectEqual(base.stateHash(), cheap.stateHash());
++
++    base.step(1440);
++    same.step(1440);
++    cheap.step(1440);
++    try testing.expectEqual(base.stateHash(), same.stateHash());
++    try testing.expect(base.stateHash() != cheap.stateHash());
++    try testing.expect(cheap.counters.meals_out > base.counters.meals_out);
++    try testing.expectEqual(@as(?u32, 0), cheap.parent);
++    try testing.expectEqual(@as(u32, start_minute + 300), cheap.forked_at);
++}
++
++test "stepping a fork never mutates its parent" {
++    var town = try Town.generate(testing.allocator, 11, 120);
++    defer town.deinit(testing.allocator);
++    var base = try World.init(testing.allocator, 0, "baseline", &town, 120, .{});
++    defer base.deinit(testing.allocator);
++    base.step(90);
++    const before = base.stateHash();
++    var fork = try base.clone(testing.allocator, 1);
++    defer fork.deinit(testing.allocator);
++    fork.rules.litter_per_visit = 10;
++    fork.step(2000);
++    try testing.expectEqual(before, base.stateHash());
++    try testing.expectEqual(start_minute + 90, base.minute);
++}
++
++test "zero minutes is a no-op" {
++    var town = try Town.generate(testing.allocator, 5, 30);
++    defer town.deinit(testing.allocator);
++    var w = try World.init(testing.allocator, 0, "baseline", &town, 30, .{});
++    defer w.deinit(testing.allocator);
++    const before = w.stateHash();
++    w.step(0);
++    try testing.expectEqual(before, w.stateHash());
++}
++
++test "a simulated week keeps needs, money, stock, fridges and litter in bounds" {
++    var town = try Town.generate(testing.allocator, 42, 240);
++    defer town.deinit(testing.allocator);
++    var w = try testWorld(&town, .{});
++    defer w.deinit(testing.allocator);
++    for (0..7) |_| {
++        w.step(1440);
++        for (w.residents.items(.needs), w.residents.items(.money)) |needs, money| {
++            for (needs) |v| try testing.expect(v >= 0 and v <= 100);
++            try testing.expect(std.math.isFinite(money) and money >= 0);
++        }
++        for (w.buildings.items(.stock), w.buildings.items(.fridge), w.buildings.items(.litter)) |stock, fridge, litter| {
++            try testing.expect(stock >= 0 and fridge >= 0);
++            try testing.expect(litter >= 0 and litter <= 100);
++        }
++    }
++    // The loop is alive: people ate at home and out, shopped, used parks and worked.
++    const c = w.counters;
++    try testing.expect(c.meals_home > 0 and c.meals_out > 0 and c.grocery_trips > 0);
++    try testing.expect(c.park_visits > 0 and c.wages > 0);
++    const m = w.metrics();
++    try testing.expect(m.mood > 0 and m.mood < 100);
++    var people: u32 = 0;
++    for (m.activity) |count| people += count;
++    try testing.expectEqual(@as(u32, 240), people);
++}
++
++test "rule input is validated, rounded and clamped" {
++    var rules: Rules = .{};
++    try testing.expectEqual(SetRule.applied, setRule(&rules, "wage_per_min", 0.6));
++    try testing.expectApproxEqAbs(@as(f32, 0.6), rules.wage_per_min, 1e-6);
++    try testing.expectEqual(SetRule.clamped, setRule(&rules, "walk_m_per_min", 1000));
++    try testing.expectEqual(@as(f32, 120), rules.walk_m_per_min);
++    try testing.expectEqual(SetRule.applied, setRule(&rules, "grocery_fridge_meals", 7.4));
++    try testing.expectEqual(@as(f32, 7), rules.grocery_fridge_meals);
++    try testing.expectEqual(SetRule.unknown, setRule(&rules, "average_commute", 3));
++    try testing.expectEqual(SetRule.invalid, setRule(&rules, "fun_decay", std.math.nan(f64)));
++    try testing.expect(rulesHash(rules) != rulesHash(.{}));
++}
++
++test "town generation is deterministic and respects lot capacity" {
++    var a = try Town.generate(testing.allocator, 99, 240);
++    defer a.deinit(testing.allocator);
++    var b = try Town.generate(testing.allocator, 99, 240);
++    defer b.deinit(testing.allocator);
++    try testing.expectEqual(a.hash(), b.hash());
++    try testing.expectEqual(@as(u16, 80), a.span(.home).len);
++    var crowded = try Town.generate(testing.allocator, 99, max_residents);
++    defer crowded.deinit(testing.allocator);
++    try testing.expectEqual(crowded.sites.len, 180);
++}
+diff --git a/zig-sim/src/viewer.html b/zig-sim/src/viewer.html
+new file mode 100644
+index 0000000..e8f61d5
+--- /dev/null
++++ b/zig-sim/src/viewer.html
+@@ -0,0 +1,432 @@
++<!doctype html>
++<html lang="en">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<title>HappyBearLandia · Zig sim</title>
++<style>
++  :root {
++    --bg: #fbf7ef; --panel: #ffffff; --ink: #2b2620; --muted: #7a7064; --line: #e7dfd2;
++    --honey: #e0a526; --honey-soft: #fbefd2; --accent: #b8741a;
++    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
++  }
++  * { box-sizing: border-box; }
++  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
++  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 20px; padding: 16px 24px 8px; }
++  h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; }
++  h1 span { color: var(--accent); }
++  .clock { font: 600 18px var(--mono); }
++  .muted { color: var(--muted); }
++  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--honey-soft); color: var(--accent); font-size: 12px; }
++  main { padding: 0 24px 32px; }
++  .bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin: 8px 0 12px; }
++  .bar fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
++  .bar legend { float: left; margin-right: 4px; font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
++  button, select, input { font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; background: #fff; color: var(--ink); }
++  button { cursor: pointer; }
++  button:hover { border-color: var(--honey); }
++  button.primary { background: var(--honey); border-color: var(--honey); color: #2b1d05; font-weight: 600; min-width: 84px; }
++  input[type=number] { width: 88px; }
++  input.label { width: 150px; }
++  .divider { width: 1px; align-self: stretch; background: var(--line); }
++  #status { min-height: 20px; color: var(--muted); font-size: 13px; margin: -4px 2px 8px; }
++  #status.warn { color: #a5491b; }
++  .worlds { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; }
++  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
++  .card h2 { font-size: 15px; margin: 0; display: flex; gap: 8px; align-items: center; }
++  .card h2 .id { font: 12px var(--mono); color: var(--muted); }
++  .card .sub { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; align-content: flex-start; margin: 4px 0 8px; min-height: 46px; }
++  .chip { font: 12px var(--mono); background: #f2ede4; border-radius: 6px; padding: 1px 6px; }
++  .same { color: #2f6b3a; background: #e3f1e5; }
++  .diff { color: #8a4b12; background: #fbe8d4; }
++  .card canvas { width: 100%; aspect-ratio: 600 / 375; display: block; border-radius: 8px; background: #e9efdc; }
++  .card .drop { margin-left: auto; font-size: 12px; padding: 2px 8px; }
++  .stats { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin-top: 10px; align-items: center; }
++  .mood { font: 600 26px var(--mono); }
++  .needs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
++  .need small { display: block; color: var(--muted); font-size: 11px; }
++  .meter { height: 6px; background: #efe8db; border-radius: 3px; overflow: hidden; }
++  .meter i { display: block; height: 100%; background: var(--honey); }
++  .acts { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin-top: 10px; background: #efe8db; }
++  .facts { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12px; color: var(--muted); }
++  .facts b { color: var(--ink); font: 600 12px var(--mono); }
++  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin: 10px 2px; }
++  .legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; background: var(--c); vertical-align: -1px; }
++  .legend span.sq::before { border-radius: 2px; }
++  table { border-collapse: collapse; width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-top: 14px; font-size: 13px; }
++  th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
++  th:first-child, td:first-child { text-align: left; }
++  th { background: #f7f1e6; font-weight: 600; }
++  td .d { font: 12px var(--mono); margin-left: 6px; color: var(--muted); }
++  td .d.up { color: #2357a8; } td .d.down { color: #a8571f; }
++  footer { padding: 0 24px 28px; color: var(--muted); font-size: 12px; max-width: 980px; }
++  kbd { font: 11px var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: #fff; }
++</style>
++</head>
++<body>
++<header>
++  <h1>HappyBearLandia <span>· Zig sim</span></h1>
++  <div class="clock" id="clock">—</div>
++  <span class="pill" id="model">loading…</span>
++  <span class="muted" id="seed"></span>
++</header>
++<main>
++  <div class="bar">
++    <fieldset>
++      <button class="primary" id="play" title="Space">▶ Play</button>
++      <select id="speed" title="Model minutes per frame">
++        <option value="1">1 min / frame</option>
++        <option value="5">5 min / frame</option>
++        <option value="15" selected>15 min / frame</option>
++        <option value="30">30 min / frame</option>
++        <option value="60">1 h / frame</option>
++      </select>
++      <button data-step="60">+1 hour</button>
++      <button data-step="1440">+1 day</button>
++    </fieldset>
++    <div class="divider"></div>
++    <fieldset>
++      <legend>Fork</legend>
++      <select id="from" title="World to fork"></select>
++      <select id="rule" title="Rule to change"></select>
++      <input id="value" type="number" step="any" title="New value">
++      <input id="label" class="label" placeholder="label (optional)">
++      <button id="fork">Fork</button>
++      <select id="preset" title="Preset forks">
++        <option value="">Presets…</option>
++        <option value='{"label":"cheap meals","rules":{"eat_out_cost":4}}'>Cheap meals ($4)</option>
++        <option value='{"label":"$15 daily voucher","rules":{"daily_voucher":15}}'>$15 daily voucher</option>
++        <option value='{"label":"messy parks","rules":{"litter_per_visit":8}}'>Messy parks</option>
++        <option value='{"label":"half wages","rules":{"wage_per_min":0.15}}'>Half wages</option>
++        <option value='{"label":"thin restock","rules":{"daily_restock":40}}'>Thin restock</option>
++        <option value='{"label":"same rules","rules":{}}'>Same rules (determinism check)</option>
++      </select>
++    </fieldset>
++    <div class="divider"></div>
++    <fieldset>
++      <legend>Reset</legend>
++      <input id="seedInput" type="number" min="0" step="1" title="Seed">
++      <input id="residentsInput" type="number" min="1" max="5000" step="1" title="Residents">
++      <button id="reset">Reset</button>
++    </fieldset>
++  </div>
++  <div id="status"></div>
++  <div class="legend" id="legend"></div>
++  <section class="worlds" id="worlds"></section>
++  <table id="compare"></table>
++</main>
++<footer>
++  <p>Every world shares the town, seed and keyed random draws, so a fork with unchanged rules keeps the baseline's state hash and any divergence comes from the changed rules and their consequences. Results are synthetic and non-predictive. The clock only moves when a client calls <code>POST /api/step</code>; <kbd>Space</kbd> plays or pauses. API: <code>/api/meta</code>, <code>/api/state</code>, <code>/api/compare</code>, <code>/api/log</code>.</p>
++</footer>
++<script>
++"use strict";
++const ACTIVITY_COLORS = {
++  sleeping: "#8592a3", eating: "#ef7d3c", working: "#8a6fd6", shopping: "#3f7fe0", park: "#3aa655",
++  cleaning: "#1f6e33", relaxing: "#e3b23c", walking: "#2b2620", idle: "#c9c1b4",
++};
++const KIND_COLORS = { home: "#f1d9a6", food: "#f3a06a", shop: "#8fb4f2", park: "#9fd59a", job: "#c3b1ee" };
++const NEED_LABELS = { hunger: "fullness", energy: "energy", fun: "fun", social: "social" };
++const COMPARE_ROWS = [
++  ["mood", "Mood (mean need)", m => m.mood, 1],
++  ["hunger", "Fullness", m => m.needs.hunger, 1],
++  ["fun", "Fun", m => m.needs.fun, 1],
++  ["social", "Social", m => m.needs.social, 1],
++  ["meanMoney", "Mean money ($)", m => m.meanMoney, 0],
++  ["brokeResidents", "Can't afford a meal out", m => m.brokeResidents, 0],
++  ["emptyFridges", "Empty fridges", m => m.emptyFridges, 0],
++  ["mealsOut", "Meals out (total)", m => m.totals.mealsOut, 0],
++  ["mealsHome", "Meals at home (total)", m => m.totals.mealsHome, 0],
++  ["groceryTrips", "Grocery trips (total)", m => m.totals.groceryTrips, 0],
++  ["parkVisits", "Park visits (total)", m => m.totals.parkVisits, 0],
++  ["cleanups", "Park cleanups (total)", m => m.totals.cleanups, 0],
++  ["meanParkLitter", "Mean park litter", m => m.meanParkLitter, 1],
++  ["failedArrivals", "Failed arrivals (total)", m => m.totals.failedArrivals, 0],
++];
++
++const $ = id => document.getElementById(id);
++let meta = null, town = null, state = null;
++let playing = false, inFlight = false, lastFrame = 0;
++const cards = new Map();
++
++async function api(path, options = {}) {
++  const response = await fetch(path, { headers: { "content-type": "application/json" }, ...options });
++  const data = await response.json().catch(() => ({}));
++  if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
++  return data;
++}
++
++function say(text, warn = false) {
++  $("status").textContent = text;
++  $("status").className = warn ? "warn" : "";
++}
++
++function clock(minute) {
++  const day = Math.floor(minute / 1440), m = minute % 1440;
++  const name = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][day % 7];
++  return `Day ${day + 1} · ${name} ${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
++}
++
++function fmt(value, digits) {
++  return Number(value).toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits });
++}
++
++function drawWorld(canvas, world) {
++  const ratio = window.devicePixelRatio || 1;
++  const width = canvas.clientWidth, height = canvas.clientHeight;
++  if (canvas.width !== Math.round(width * ratio)) { canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio); }
++  const ctx = canvas.getContext("2d");
++  const scale = canvas.width / town.widthMetres;
++  ctx.setTransform(scale, 0, 0, scale, 0, 0);
++  ctx.fillStyle = "#e9efdc";
++  ctx.fillRect(0, 0, town.widthMetres, town.heightMetres);
++  ctx.fillStyle = "#dcd7cc";
++  for (let c = 0; c < town.cols; c += 4) ctx.fillRect(c * town.tileMetres + 4, 0, town.tileMetres - 8, town.heightMetres);
++  for (let r = 0; r < town.rows; r += 3) ctx.fillRect(0, r * town.tileMetres + 4, town.widthMetres, town.tileMetres - 8);
++
++  town.sites.forEach(([kind, x, y, size], i) => {
++    const name = town.kinds[kind], level = world.levels ? world.levels[i] : 0;
++    ctx.fillStyle = KIND_COLORS[name];
++    ctx.beginPath(); ctx.roundRect(x - size / 2, y - size / 2, size, size, 3); ctx.fill();
++    if (name === "park" && level > 0) {
++      ctx.fillStyle = `rgba(120, 84, 40, ${Math.min(0.75, level / 110)})`;
++      ctx.beginPath(); ctx.roundRect(x - size / 2, y - size / 2, size, size, 3); ctx.fill();
++    }
++    if (name === "home" && level <= 0) { ctx.strokeStyle = "#c0392b"; ctx.lineWidth = 1.4; ctx.stroke(); }
++    if ((name === "food" || name === "shop") && level <= 0) {
++      ctx.strokeStyle = "#7a7064"; ctx.lineWidth = 1.2;
++      ctx.beginPath(); ctx.moveTo(x - size / 3, y - size / 3); ctx.lineTo(x + size / 3, y + size / 3); ctx.stroke();
++    }
++  });
++
++  const people = world.people || [];
++  const activities = meta.activities;
++  for (let i = 0; i < people.length; i += 3) {
++    ctx.fillStyle = ACTIVITY_COLORS[activities[people[i + 2]]];
++    ctx.beginPath(); ctx.arc(people[i], people[i + 1], 2.4, 0, Math.PI * 2); ctx.fill();
++  }
++}
++
++function ensureCard(world) {
++  let card = cards.get(world.id);
++  if (card) return card;
++  const el = document.createElement("article");
++  el.className = "card";
++  el.innerHTML = `<h2><span class="name"></span><span class="id"></span>
++      <button class="drop" hidden>drop</button></h2>
++    <div class="sub"></div><canvas></canvas>
++    <div class="stats"><div class="mood"></div><div class="needs"></div></div>
++    <div class="acts"></div><div class="facts"></div>`;
++  const dropButton = el.querySelector(".drop");
++  dropButton.addEventListener("click", () => run(() => api(`/api/drop?id=${world.id}`, { method: "POST" }), "Dropped fork"));
++  $("worlds").appendChild(el);
++  card = { el, canvas: el.querySelector("canvas") };
++  cards.set(world.id, card);
++  return card;
++}
++
++function render() {
++  if (!state || !town || !meta) return;
++  $("clock").textContent = clock(state.minute);
++  $("seed").textContent = `seed ${state.seed} · ${state.residents} residents${state.paused ? " · paused through the API" : ""}`;
++  $("play").textContent = playing ? "❚❚ Pause" : "▶ Play";
++
++  const alive = new Set(state.worlds.map(w => w.id));
++  for (const [id, card] of cards) if (!alive.has(id)) { card.el.remove(); cards.delete(id); }
++
++  for (const world of state.worlds) {
++    const card = ensureCard(world), el = card.el, m = world.metrics;
++    el.querySelector(".name").textContent = world.label;
++    el.querySelector(".id").textContent = `#${world.id}`;
++    el.querySelector(".drop").hidden = world.id === 0;
++    const sub = el.querySelector(".sub");
++    sub.replaceChildren();
++    const changes = Object.entries(world.ruleChanges);
++    if (world.parent !== null) sub.append(chip(`fork of #${world.parent} at ${clock(world.forkedAtMinute)}`));
++    for (const [name, value] of changes) sub.append(chip(`${name} = ${value}`));
++    if (world.id !== 0) sub.append(chip(world.identicalToBaseline ? "≡ identical to baseline" : `diverged · ${world.stateHash.slice(0, 8)}`, world.identicalToBaseline ? "same" : "diff"));
++    else sub.append(chip(`state ${world.stateHash.slice(0, 8)}`));
++
++    el.querySelector(".mood").textContent = fmt(m.mood, 1);
++    const needs = el.querySelector(".needs");
++    needs.replaceChildren(...meta.needs.map(name => {
++      const div = document.createElement("div");
++      div.className = "need";
++      div.innerHTML = `<small></small><div class="meter"><i></i></div>`;
++      div.querySelector("small").textContent = `${NEED_LABELS[name]} ${fmt(m.needs[name], 0)}`;
++      div.querySelector("i").style.width = `${m.needs[name]}%`;
++      return div;
++    }));
++    const acts = el.querySelector(".acts");
++    acts.replaceChildren(...meta.activities.map(name => {
++      const span = document.createElement("span");
++      span.style.cssText = `width:${100 * m.activity[name] / Math.max(1, state.residents)}%;background:${ACTIVITY_COLORS[name]}`;
++      span.title = `${name}: ${m.activity[name]}`;
++      return span;
++    }));
++    const facts = el.querySelector(".facts");
++    facts.replaceChildren(
++      fact("can't afford a meal out", m.brokeResidents), fact("empty fridges", m.emptyFridges),
++      fact("meals out", m.totals.mealsOut), fact("meals home", m.totals.mealsHome),
++      fact("cleanups", m.totals.cleanups), fact("failed arrivals", m.totals.failedArrivals));
++    drawWorld(card.canvas, world);
++  }
++  renderCompare();
++}
++
++function chip(text, extra = "") {
++  const span = document.createElement("span");
++  span.className = `chip ${extra}`;
++  span.textContent = text;
++  return span;
++}
++
++function fact(label, value) {
++  const span = document.createElement("span");
++  span.innerHTML = "<b></b> ";
++  span.querySelector("b").textContent = fmt(value, 0);
++  span.append(label);
++  return span;
++}
++
++function renderCompare() {
++  const table = $("compare"), worlds = state.worlds;
++  table.replaceChildren();
++  const head = table.createTHead().insertRow();
++  head.insertCell().outerHTML = "<th>Metric</th>";
++  for (const w of worlds) {
++    const th = document.createElement("th");
++    th.textContent = `#${w.id} ${w.label}`;
++    head.appendChild(th);
++  }
++  const body = table.createTBody();
++  const base = worlds[0].metrics;
++  for (const [, label, pick, digits] of COMPARE_ROWS) {
++    const row = body.insertRow();
++    row.insertCell().textContent = label;
++    for (const w of worlds) {
++      const cell = row.insertCell();
++      const value = pick(w.metrics), delta = value - pick(base);
++      cell.textContent = fmt(value, digits);
++      if (w.id !== 0) {
++        const d = document.createElement("span");
++        const shown = fmt(Math.abs(delta), digits);
++        const zero = Number(shown.replace(/,/g, "")) === 0;
++        d.className = `d ${zero ? "" : delta > 0 ? "up" : "down"}`;
++        d.textContent = zero ? shown : `${delta > 0 ? "+" : "−"}${shown}`;
++        cell.appendChild(d);
++      }
++    }
++  }
++}
++
++function renderControls() {
++  const from = $("from"), previous = from.value;
++  from.replaceChildren(...state.worlds.map(w => new Option(`from #${w.id} ${w.label}`, w.id)));
++  if ([...from.options].some(o => o.value === previous)) from.value = previous;
++  $("seedInput").value ||= state.seed;
++  $("residentsInput").value ||= state.residents;
++}
++
++async function run(action, message) {
++  try {
++    const result = await action();
++    state = await api("/api/state");
++    renderControls(); render();
++    if (message) say(message);
++    return result;
++  } catch (error) {
++    say(error.message, true);
++  }
++}
++
++async function step(minutes) {
++  if (inFlight) return;
++  inFlight = true;
++  try {
++    const next = await api(`/api/step?minutes=${minutes}`, { method: "POST" });
++    state = next;
++    if (!next.advanced) { playing = false; say("The simulator is paused through the API. Press Play to resume it."); }
++    render();
++  } catch (error) {
++    playing = false; say(error.message, true); render();
++  } finally {
++    inFlight = false;
++  }
++}
++
++function frame(time) {
++  if (playing && time - lastFrame > 110) { lastFrame = time; step(Number($("speed").value)); }
++  requestAnimationFrame(frame);
++}
++
++async function setPlaying(next) {
++  // Play/pause is client-side: this page stops calling /api/step. Play also
++  // lifts a server-side pause set through POST /api/pause.
++  if (next && state?.paused) {
++    try { state = await api("/api/resume", { method: "POST" }); } catch (error) { return say(error.message, true); }
++  }
++  playing = next;
++  render();
++}
++
++async function fork(body) {
++  const result = await run(() => api("/api/fork", { method: "POST", body: JSON.stringify(body) }));
++  if (result?.world) say(`Forked “${result.world.label}” at ${clock(result.world.forkedAtMinute)}${result.warnings.length ? " · " + result.warnings.join("; ") : ""}`, result.warnings.length > 0);
++}
++
++function syncRuleInput() {
++  const spec = meta.rules.find(r => r.name === $("rule").value);
++  const input = $("value");
++  input.min = spec.min; input.max = spec.max; input.step = spec.integer ? 1 : "any";
++  input.value = spec.default;
++  input.title = `${spec.note} · ${spec.unit} · ${spec.min}–${spec.max}`;
++}
++
++async function boot() {
++  [meta, town, state] = await Promise.all([api("/api/meta"), api("/api/town"), api("/api/state")]);
++  $("model").textContent = `${meta.model} · zig ${meta.zigVersion}`;
++  $("legend").replaceChildren(
++    ...meta.activities.map(name => { const s = document.createElement("span"); s.style.setProperty("--c", ACTIVITY_COLORS[name]); s.textContent = name; return s; }),
++    ...meta.kinds.map(name => { const s = document.createElement("span"); s.className = "sq"; s.style.setProperty("--c", KIND_COLORS[name]); s.textContent = name; return s; }));
++  $("rule").replaceChildren(...meta.rules.map(r => new Option(`${r.name} (${r.unit})`, r.name)));
++  syncRuleInput();
++  renderControls(); render();
++  say("Ready. Press Play, or fork the baseline with a rule change and compare side by side.");
++  requestAnimationFrame(frame);
++}
++
++$("play").addEventListener("click", () => setPlaying(!playing));
++document.addEventListener("keydown", event => {
++  if (event.code === "Space" && !["INPUT", "SELECT", "BUTTON"].includes(event.target.tagName)) { event.preventDefault(); setPlaying(!playing); }
++});
++document.querySelectorAll("[data-step]").forEach(button => button.addEventListener("click", () => step(Number(button.dataset.step))));
++$("rule").addEventListener("change", syncRuleInput);
++$("fork").addEventListener("click", () => {
++  const value = Number($("value").value);
++  if (!Number.isFinite(value)) return say("Enter a number for the rule value.", true);
++  fork({ from: Number($("from").value), label: $("label").value.trim() || undefined, rules: { [$("rule").value]: value } });
++  $("label").value = "";
++});
++$("preset").addEventListener("change", event => {
++  if (!event.target.value) return;
++  fork({ from: Number($("from").value), ...JSON.parse(event.target.value) });
++  event.target.value = "";
++});
++$("reset").addEventListener("click", async () => {
++  playing = false;
++  const body = { seed: String($("seedInput").value || state.seed), residents: Number($("residentsInput").value || state.residents) };
++  try {
++    await api("/api/reset", { method: "POST", body: JSON.stringify(body) });
++    [town, state] = await Promise.all([api("/api/town"), api("/api/state")]);
++    cards.forEach(card => card.el.remove()); cards.clear();
++    renderControls(); render();
++    say("Reset: new town, baseline only.");
++  } catch (error) {
++    say(error.message, true);
++  }
++});
++window.addEventListener("resize", render);
++boot().catch(error => say(`Could not reach the simulator: ${error.message}`, true));
++</script>
++</body>
++</html>
+-- 
+2.43.0
+

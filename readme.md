@@ -2,14 +2,7 @@
 
 1. Nov 18, 2026 - UNATCO was founded in houston, texas.
 2. https://app.notion.com/p/Digital-Pensieve-mirrorworld-c8a0781d5a114c11b6599de4578e3893?source=copy_link - digital constituion
-
-
-
-
-
-
-
-
+3. to get everyone to blog, get everyone to make wordpress or substack.
 
 
 
