@@ -128,3 +128,13 @@ financing, immutable results, practice eligibility, replay isolation, best-recor
 ordering and unchanged sandbox accounting. Browser QA completes the profit sprint
 through six real trading periods, reloads its personal best, and checks practice
 edits and recovery.
+
+## Courtroom handoff
+
+`/world/courtroom-of-the-future` compares an invented late-hours permit case using
+the existing Business Lab's deterministic period engine. It holds the market,
+starting state, plan, and seed constant while applying disclosed operating-hour
+and assumed demand changes. Commercial totals are model output for one day;
+residential weighted minutes are an illustrative exposure proxy, not measurements
+or estimates of harm. Open the full simulator from the case to explore separately.
+No business state is transferred, saved, or overwritten by the case.

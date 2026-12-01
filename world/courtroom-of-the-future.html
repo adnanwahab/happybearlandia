@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A fictional HappyBearLandia hearing. Inspect opposing claims and test commercial and residential trade-offs on one common baseline.">
+<title>Courtroom of the Future · HappyBearLandia</title>
+<link rel="stylesheet" href="/world/courtroom-of-the-future.css">
+</head>
+<body>
+<a class="skip" href="#case">Skip to case</a>
+<header class="top"><a href="/routes">◈ HappyBearLandia</a><a href="/business-simulator">Business simulator <span aria-hidden="true">↗</span></a></header>
+<main id="case">
+<section class="hero" aria-labelledby="title">
+<div><p class="kicker">Case 01 / Lantern District</p><h1 id="title">Courtroom of<br>the Future</h1><p class="lead">Should Lantern Market stay open after 9 p.m.? Inspect the record, test a different policy, and decide what evidence you would ask for next.</p></div>
+<aside class="docket"><p class="kicker">On the docket</p><p><strong>Late hours at Lantern Market</strong></p><p>Fictional case. Comparisons are synthetic, not forecasts or legal advice. The simulator does not issue a verdict.</p></aside>
+</section>
+<section aria-labelledby="record">
+<p class="kicker">01 / Inspect</p><h2 id="record">The evidence table</h2>
+<div class="record">
+<details open><summary>Market operator <span>Claim</span></summary><p>Evening customers leave work too late to shop. Two extra hours could support sales and additional staffed hours.</p><p class="muted">Requested evidence: time-stamped sales and demand, payroll, and shift availability.</p></details>
+<details><summary>Nearby households <span>Claim</span></summary><p>Later outdoor pickup could disrupt sleep for residents opposite the market. Indoor pickup may help, but nobody has measured it.</p><p class="muted">Requested evidence: time-stamped observations, residential exposure measurements and a complaint log.</p></details>
+<details><summary>Permit office <span>Scenario assumption</span></summary><p>The fictional permit currently ends at 9 p.m. A pilot might limit later hours and require indoor pickup, a steward, and a review date.</p><p class="muted">Not established: who would authorize it, enforcement costs, or whether it would actually reduce disturbance.</p></details>
+</div>
+</section>
+<section aria-labelledby="try-model">
+<p class="kicker">02 / Explore consequences</p><h2 id="try-model">Compare a business day</h2>
+<form data-case-controls class="controls">
+<fieldset><legend>Choose a hearing option</legend><div class="options"><label><input name="plan" type="radio" value="standard">Keep 9 p.m.</label><label><input name="plan" type="radio" value="trial" checked>Trial until 10 p.m.</label><label><input name="plan" type="radio" value="extended">Extend until 11 p.m.</label></div></fieldset>
+<div class="lever"><label for="demand">Extra demand if open two more hours: <output id="demand-value" for="demand">30%</output></label><input id="demand" name="demand" type="range" min="0" max="70" step="1" value="30" aria-describedby="demand-help"><small id="demand-help">An editable assumption, not a sales survey. The one-hour option gets half this increase.</small></div>
+<button type="submit">Run matched comparison</button>
+</form>
+<noscript><p>Enable JavaScript for the matched business comparison. The evidence table above is still available.</p></noscript>
+<p id="run-status" role="status"></p>
+<div id="comparison" hidden>
+<p id="selected-option" class="muted"></p>
+<table><caption>Baseline and selected option, same seed</caption><thead><tr><th scope="col">Measure</th><th scope="col">9 p.m. baseline</th><th scope="col" id="scenario-name">Chosen option</th><th scope="col">Change</th></tr></thead>
+<tbody>
+<tr><th scope="row">Revenue</th><td data-base="revenue"></td><td data-scenario="revenue"></td><td data-delta="revenue"></td></tr>
+<tr><th scope="row">Operating profit</th><td data-base="profit"></td><td data-scenario="profit"></td><td data-delta="profit"></td></tr>
+<tr><th scope="row">Orders sold</th><td data-base="sales"></td><td data-scenario="sales"></td><td data-delta="sales"></td></tr>
+<tr><th scope="row">Staff hours</th><td data-base="workerHours"></td><td data-scenario="workerHours"></td><td data-delta="workerHours"></td></tr>
+<tr><th scope="row">Late exposure proxy<span class="unit"> (weighted minutes)</span></th><td data-base="exposure"></td><td data-scenario="exposure"></td><td data-delta="exposure"></td></tr>
+</tbody></table>
+<p><small>Late-exposure proxy = minutes after 9 p.m. × assumed outdoor exposure factor (0.35 for indoor pickup, 1 without mitigation). It is not a decibel reading, a health estimate, or a count of residents. Business totals do not include any policy-specific steward or enforcement costs.</small></p>
+<p id="receipt" class="receipt"></p>
+</div>
+</section>
+<section aria-labelledby="missing">
+<p class="kicker">03 / Return to the hearing</p><h2 id="missing">What would make the case stronger?</h2>
+<p>Collect comparable evening demand, shift availability, and household observations. Define a review date and who can pause the pilot before making a recommendation.</p>
+<a class="handoff" href="/business-simulator">Continue in the full Business simulator <span aria-hidden="true">↗</span></a>
+<p><small>Business simulator opens its own sandbox; this hearing does not transfer or overwrite any saved company.</small></p>
+</section>
+</main>
+<script type="module" src="/world/courtroom-of-the-future.js"></script>
+</body>
+</html>

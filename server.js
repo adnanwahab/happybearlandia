@@ -608,6 +608,7 @@ const server = serve({
     if (pathname === "/world/models/business-v1/compiler-api.js") return notFound();
     if (pathname === "/business-simulator" || pathname === "/business-simulator/") return serveFile("./world/business.html");
     if (pathname === "/world-business-simulator" || pathname === "/world-business-simulator/") return Response.redirect("/world?business_mode=true", 302);
+    if (pathname.replace(/\/$/, "") === "/world/courtroom-of-the-future") return serveFile("./world/courtroom-of-the-future.html");
 
     // Synthetic world: /world?lat=29.7286&lng=-95.4746
     if (["/api/date-places", "/api/date-places/drive", "/api/date-places/nearby", "/api/date-drive-options"].includes(pathname)) return handleDatePlaces(request);
