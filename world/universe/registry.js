@@ -276,6 +276,7 @@ export const EXPERIENCES = Object.freeze([
     "evidence": "synthetic",
     "role": "experience"
   },
+  {id:'courtroom-of-the-future',category:'tools',title:'Courtroom of the Future',description:'Inspect a fictional permit hearing and compare how late hours affect business operations and a resident exposure proxy.',route:'/world/courtroom-of-the-future',preview:'/world/courtroom-of-the-future',evidence:'synthetic',role:'matched hearing exercise'},
   {
     "category": "tools",
     "title": "Business simulator",
