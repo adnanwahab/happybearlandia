@@ -108,6 +108,8 @@ import { createSeinfeldScriptHandler } from "./world/ai/seinfeld-script-api.js";
 import { createOptimizationApiHandler } from "./world/decision/optimization-api.js";
 
 import { createBusinessCompilerHandler } from "./world/models/business-v1/compiler-api.js";
+import { createIdeaCommonsHandler } from "./world/idea-commons-api.js";
+const handleIdeaCommons = createIdeaCommonsHandler();
 const handleBusinessCompiler = createBusinessCompilerHandler();
 
 const PORT = process.env.PORT === '0' ? 0 : Number(process.env.PORT) || 3000;
@@ -637,6 +639,7 @@ const server = serve({
     if (pathname === "/api/world-questions") return handleOpenQuestions(request);
     if (under(pathname, "/api/decision-experiments")) return handleDecisionExperiments(request);
     if (under(pathname, "/api/world-edits")) return handleWorldEdits(request);
+    if (pathname === "/api/idea-commons/comments") return handleIdeaCommons(request, { clientAddress: server.requestIP(request)?.address });
     if (under(pathname, "/api/ai-seinfeld")) return handleSeinfeldScript(request, { clientAddress: server.requestIP(request)?.address });
     if (under(pathname, "/api/decision-optimizations")) return handleOptimizations(request);
     if (under(pathname, "/api/city-experiments") || under(pathname, "/api/experiments") || under(pathname, "/api/runs")) {
