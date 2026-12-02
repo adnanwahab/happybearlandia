@@ -108,6 +108,7 @@ import { createSeinfeldScriptHandler } from "./world/ai/seinfeld-script-api.js";
 import { createOptimizationApiHandler } from "./world/decision/optimization-api.js";
 
 import { createBusinessCompilerHandler } from "./world/models/business-v1/compiler-api.js";
+import { createIdeaStudioHandler } from "./world/idea-studio-api.js";
 const handleBusinessCompiler = createBusinessCompilerHandler();
 
 const PORT = process.env.PORT === '0' ? 0 : Number(process.env.PORT) || 3000;
