@@ -139,6 +139,7 @@ const handleLawBehavior = createLawBehaviorHandler();
 const handleDecisionExperiments = createDecisionExperimentsHandler();
 const handleWorldEdits = createWorldEditApiHandler();
 const handleSeinfeldScript = createSeinfeldScriptHandler();
+const handleIdeaStudio = createIdeaStudioHandler();
 const handleOptimizations = createOptimizationApiHandler();
 
 function handleConfig() {
@@ -633,6 +634,7 @@ const server = serve({
     if (under(pathname, "/api/world-homes")) return handleWorldPersistence(request);
     if (under(pathname, "/api/world-experiments")) return handleWorldPersistence(request);
     if (["/api/date-mystery/status","/api/date-mystery/generate"].includes(pathname)) return handleDateMystery(request);
+    if (under(pathname, "/api/idea-studio")) return handleIdeaStudio(request);
     if (pathname === "/api/session-survey") return handleSessionSurvey(request);
     if (pathname === "/api/world-questions") return handleOpenQuestions(request);
     if (under(pathname, "/api/decision-experiments")) return handleDecisionExperiments(request);
