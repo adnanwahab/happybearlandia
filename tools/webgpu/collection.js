@@ -13,7 +13,7 @@
       if (!card.hidden) visible++;
     }
     filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === category)));
-    count.textContent = visible === cards.length ? 'Showing all 7 experiments' : `Showing ${visible} of 7 experiments`;
+    count.textContent = visible === cards.length ? `Showing all ${cards.length} experiments` : `Showing ${visible} of ${cards.length} experiments`;
     empty.hidden = visible !== 0;
   }
   filters.forEach(button => button.addEventListener('click', () => { category = button.dataset.filter; update(); }));

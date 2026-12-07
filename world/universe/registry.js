@@ -228,6 +228,16 @@ export const EXPERIENCES = Object.freeze([
   },
   {
     "category": "science",
+    "title": "Parallel algorithms",
+    "description": "Explore eight reusable compute building blocks with seeded inputs, visible outputs, and CPU/WebGPU correctness checks.",
+    "route": "/tools/webgpu/parallel-algorithms.html",
+    "preview": "/tools/webgpu/parallel-algorithms.html",
+    "id": "parallel-algorithms",
+    "evidence": "synthetic",
+    "role": "experience"
+  },
+  {
+    "category": "science",
     "title": "Monte Carlo simulations",
     "description": "Independent seeded experiments estimate \u03c0 and reveal convergence.",
     "route": "/tools/webgpu/monte-carlo.html",

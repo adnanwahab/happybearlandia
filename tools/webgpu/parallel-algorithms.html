@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore eight reusable parallel algorithms with real WebGPU compute, inspectable synthetic inputs, and CPU reference checks.">
+  <title>Parallel Playground · HappyBearLandia</title>
+  <link rel="stylesheet" href="parallel-algorithms.css">
+  <script type="module" src="parallel-algorithms.js"></script>
+</head>
+<body>
+  <a class="skip" href="#playground">Skip to playground</a>
+  <nav class="topbar"><a class="brand" href="/">◈ HAPPYBEARLANDIA</a><a href="/tools/webgpu/">← Compute Lab</a><a href="/world">Enter World ↗</a></nav>
+  <header class="hero">
+    <div><p class="eyebrow">COMPUTE LAB / THE BUILDING BLOCKS</p><h1>Small rules.<br><em>Whole worlds.</em></h1><p class="intro">Move a swarm. Spread a signal. Follow a network.<br>Explore the eight patterns underneath a living simulation.</p></div>
+    <div class="hero-mark" aria-hidden="true"><span>∥</span><div>ONE ENGINE<br>EIGHT PRIMITIVES</div></div>
+  </header>
+  <main id="playground">
+    <section class="configuration" aria-label="Experiment settings">
+      <label>Compute engine<select id="backend"><option value="auto">Automatic</option><option value="webgpu">WebGPU</option><option value="cpu">CPU reference</option></select></label>
+      <label>Input values<select id="count"><option value="256">256</option><option value="4096" selected>4,096</option><option value="16384">16,384</option><option value="65536">65,536</option></select></label>
+      <label>Seed<input id="seed" type="number" min="0" max="4294967295" step="1" value="42" inputmode="numeric"></label>
+      <div class="engine-status"><span id="engine-dot"></span><div><strong id="engine-name">Connecting…</strong><p id="engine-note">Preparing your compute engine.</p></div></div>
+    </section>
+    <div class="workspace">
+      <aside class="algorithm-list" aria-label="Parallel algorithms" id="algorithm-list"></aside>
+      <section class="experiment" aria-labelledby="experiment-title">
+        <div class="experiment-heading"><div><p class="eyebrow" id="operation-label">01 / MAP</p><h2 id="experiment-title">Move every particle.</h2></div><span class="fixture-tag">SYNTHETIC WORKLOAD</span></div>
+        <p class="subtitle" id="experiment-subtitle">The same rule, applied independently to every value.</p>
+        <div class="canvas-wrap"><canvas id="output-canvas" role="img" aria-label="Input and output of the selected algorithm"></canvas><div class="canvas-caption"><span id="visual-caption">Seeded input → computed output</span><span id="sample-note">Waiting for results</span></div></div>
+        <div class="experiment-controls"><label id="amount-label" for="amount">Transform strength <output id="amount-value">50%</output><input type="range" id="amount" min="0" max="100" step="1" value="50"></label><button id="run" class="primary" disabled>Run map <span>↗</span></button><button id="run-all" disabled>Run all eight</button></div>
+        <div class="stats" aria-live="polite"><div><span>Compute + transfer</span><strong id="elapsed">—</strong></div><div><span id="result-label">Output records</span><strong id="result-count">—</strong></div><div><span>Used for</span><strong class="use-copy" id="use-copy">Particle motion · household transforms</strong></div></div>
+        <p id="run-status" role="status" aria-live="polite">Preparing the first experiment…</p>
+        <p class="timing-note">Wall-clock timings include validation, upload, compute and readback. First runs include shader compilation. The canvas inspects computed results; timings exclude drawing.</p>
+      </section>
+    </div>
+    <section class="inspection" aria-labelledby="inspect-heading">
+      <div class="section-heading"><div><p class="eyebrow">FOLLOW THE EVIDENCE</p><h2 id="inspect-heading">See what the engine produced.</h2></div><button id="export" disabled>Export this run ↓</button></div>
+      <div class="inspection-grid"><div><h3>Output preview</h3><pre id="output-preview">No result yet.</pre></div><div><h3>Reuse this operation</h3><pre><code id="code-example"></code></pre><p class="module-link">Import from <a href="/world/parallel/index.js">/world/parallel/index.js</a>. <a href="/world/parallel/README.md">Read the API contract ↗</a></p></div></div>
+    </section>
+    <section class="verification" aria-labelledby="verify-heading">
+      <div class="section-heading"><div><p class="eyebrow">CHECK THE NUMBERS</p><h2 id="verify-heading">Eight patterns. Verifiable outputs.</h2><p id="verification-summary">Run independent fixtures and cross-workgroup checks on the selected engine.</p></div><button id="verify" disabled>Check all eight primitives</button></div>
+      <div class="verification-grid" id="verification-grid"></div>
+      <details><summary>Detailed check results</summary><ol id="verification-details"><li>No checks have run in this session.</li></ol></details>
+    </section>
+    <footer><p>Numerical building blocks · <span id="version"></span></p><p>These seeded workloads demonstrate algorithms. They do not modify your city or predict real-world outcomes.</p><a href="/tools/webgpu/">Explore the Compute Lab ↗</a></footer>
+  </main>
+  <noscript>This playground needs JavaScript. The reusable algorithms are documented in <a href="/world/parallel/README.md">the API contract</a>.</noscript>
+</body>
+</html>

@@ -1,0 +1,70 @@
+name: Parallel primitives
+
+on:
+  pull_request:
+    paths:
+      - 'world/parallel/**'
+      - 'tools/webgpu/**'
+      - 'world/universe/registry.js'
+      - 'index.html'
+      - 'test/parallel-*'
+      - 'test/e2e/parallel-primitives.browser.js'
+      - '.github/workflows/parallel-primitives.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'world/parallel/**'
+      - 'tools/webgpu/**'
+      - 'world/universe/registry.js'
+      - 'index.html'
+      - 'test/parallel-*'
+      - 'test/e2e/parallel-primitives.browser.js'
+      - '.github/workflows/parallel-primitives.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  correctness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: CPU references and integrated contracts
+        run: node --test test/parallel-primitives.test.mjs test/parallel-runtime.test.mjs scripts/pr-hygiene.test.cjs
+      - name: Install independent WebGPU test runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1
+          npm install --prefix "$RUNNER_TEMP/hbl-webgpu" --no-audit --no-fund webgpu@0.6.2
+      - name: Execute actual WGSL through software Vulkan
+        env:
+          HBL_WEBGPU_BACKEND: vulkan
+        run: |
+          hbl_icd=$(find /usr/share/vulkan/icd.d -name '*lvp*' -print -quit)
+          test -n "$hbl_icd"
+          VK_ICD_FILENAMES="$hbl_icd" HBL_WEBGPU_MODULE="$RUNNER_TEMP/hbl-webgpu/node_modules/webgpu/index.js" node --test test/parallel-webgpu.test.mjs
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.2'
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium
+      - name: Interactive playground, fallback, exports, and mobile layout
+        run: bunx playwright test --config test/parallel-primitives.browser.config.js
+      - name: Preserve evidence for this revision
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parallel-primitives-${{ github.event.pull_request.head.sha || github.sha }}
+          path: test-results/parallel-primitives/
+          if-no-files-found: error
+          retention-days: 14
