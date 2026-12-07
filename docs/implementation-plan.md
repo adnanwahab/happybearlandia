@@ -1,5 +1,35 @@
 # HappyBearLandia implementation plan
 
+## Reusable parallel primitives — December 7, 2026
+
+Status: **implemented and locally verified on `codex/parallel-primitives`**; browser CI,
+PR merge and authenticated Fly deployment remain. The requested slice adds
+eight reusable numerical building blocks and an integrated Compute Lab playground.
+It introduces no new social model or changes to the City/Population clocks.
+
+- Library: affine map, four-neighbor stencil, sum/min/max reduction, histogram,
+  exclusive scan, stable compaction, spatial binning/key sorting, and directed
+  CSR breadth-first traversal. CPU references and actual WebGPU kernels share
+  documented typed-array contracts and explicit resource limits.
+- Integration: a discoverable `/tools/webgpu/parallel-algorithms.html` experience,
+  deterministic synthetic inputs, editable parameters, visible backend and
+  timing labels, output inspection, CPU/GPU comparison, and downloadable receipts.
+- Prerequisites: portable workgroup sizes, phase-separated dispatches, bounded
+  allocations, device-loss/error handling, and independent numerical fixtures.
+- Acceptance: verify all eight groups against hand-derived CPU fixtures; compare
+  actual GPU outputs, including empty/non-power-of-two inputs and boundaries;
+  exercise normal navigation and browser controls; merge a reviewed PR and deploy
+  the exact merged revision using the existing single-machine Fly topology.
+- Risks: floating-point reductions are tolerance-based, convenience readback costs
+  are part of wall-clock timing, and browser GPU availability varies. Existing main
+  Mini Symphony telemetry and frame-budget failures are tracked separately.
+
+The coordinator owns shared navigation, API documentation, review and deployment.
+Implementation workers own isolated CPU and GPU files. Evidence and final status
+are recorded in `docs/reviews/PARALLEL-PRIMITIVES.md`. Local evidence includes 44
+Bun navigation/reference/integration tests, 38 integrated checks on actual WebGPU,
+and 10 portable Dawn/Vulkan tests with over 1.3 million scalar comparisons.
+
 ## Helios benefits and computation evidence — November 28, 2026
 
 Status: **implemented and locally verified on `codex/helios-benefits-evidence`**.
