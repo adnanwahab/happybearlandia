@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { join } from 'node:path';
 import { createBrowserEnvironment } from './support/browser-environment.js';
 import { nativeChromiumLaunchOptions } from './support/native-chromium.js';
 
@@ -12,7 +13,7 @@ export default defineConfig({
   workers: 1,
   timeout: 60_000,
   expect: { timeout: 15_000 },
-  outputDir: 'test-results/parallel-primitives',
+  outputDir: join(process.cwd(), 'test-results/parallel-primitives'),
   reporter: [['list']],
   use: { baseURL, channel: 'chromium', trace: 'retain-on-failure', launchOptions: nativeChromiumLaunchOptions() },
   webServer: {

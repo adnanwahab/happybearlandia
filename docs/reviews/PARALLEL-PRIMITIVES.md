@@ -35,7 +35,9 @@ The GPU runtime used official Dawn 0.6.2 with Mesa llvmpipe software Vulkan. It 
 
 ## Browser and release gates
 
-`test/parallel-primitives.browser.config.js` covers normal Compute Lab navigation, all operations, verification, JSON download, unavailable-GPU recovery, invalid seed recovery, mobile layout, and actual browser WebGPU when an adapter is exposed. CI retains screenshots/traces for the tested PR revision. Browser results and the PR reference will be recorded after execution; do not treat the presence of tests as a passing result.
+`test/parallel-primitives.browser.config.js` covers normal Compute Lab navigation, all operations, verification, JSON download, unavailable-GPU recovery, invalid seed recovery, mobile layout, and actual browser WebGPU when an adapter is exposed.
+
+[CI run 47845720597](https://github.com/adnanwahab/happybearlandia/actions/runs/47845720597) on `dffdfd691d2433a57bb7e7b655d3903284386523` passed all **four browser tests**, including real Chromium WebGPU with no skip, as well as 37 Node and 10 actual GPU tests. Its screenshot uploader exposed a relative-path mismatch: Playwright resolved output under `test/`, while upload expected the repository root. The config now uses an absolute root output directory and missing evidence fails the upload step. The PR carries the final rerun/artifact result; do not treat the initial run as having retained screenshots.
 
 The production homepage was reachable in the cloud browser before this change. The existing Fly deployment session redirects to sign-in. No Fly deploy workflow exists in the repository; merge alone cannot update production. Fly CLI and a normal browser-auth path are prepared outside the repository. Deployment will use the exact merged revision, existing single writer and volume, retained health checks, and expected build-ID probes. No production deployment has occurred at this stage.
 

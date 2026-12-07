@@ -2,8 +2,8 @@
 
 ## Reusable parallel primitives — December 7, 2026
 
-Status: **implemented and locally verified on `codex/parallel-primitives`**; browser CI,
-PR merge and authenticated Fly deployment remain. [PR #579](https://github.com/adnanwahab/happybearlandia/pull/579)
+Status: **implemented and verified locally and in browser CI**; final screenshot
+artifact verification, PR merge and authenticated Fly deployment remain. [PR #579](https://github.com/adnanwahab/happybearlandia/pull/579)
 tracks the reviewed change and current CI evidence. The requested slice adds
 eight reusable numerical building blocks and an integrated Compute Lab playground.
 It introduces no new social model or changes to the City/Population clocks.
