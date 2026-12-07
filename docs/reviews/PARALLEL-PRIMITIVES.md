@@ -1,5 +1,11 @@
 # Reusable parallel primitives — integration review
 
+PR: [#579](https://github.com/adnanwahab/happybearlandia/pull/579). Initial published
+tree `8e86ef1fc3ee1677b236d36dd5f150ef16bb55fb` exactly matches the locally tested
+tree. The connected GitHub API published the tree because this checkout has no
+CLI push credential. Final independent integration review found no blocking
+regressions; the PR carries current CI and release evidence.
+
 ## Request and scope
 
 Add all eight requested parallel building blocks to HappyBearLandia, merge a PR, deploy the existing hosted application, and verify it in the cloud browser. The user explicitly authorized merge and deployment.
