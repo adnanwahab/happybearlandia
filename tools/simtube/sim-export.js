@@ -59,3 +59,117 @@ let sz=centers.reduce((n,b)=>n+b.length,0),end=new Uint8Array(22),e=new DataView
 let all=new Uint8Array(offset+sz+22),j=0;for(let bytes of [...chunks,...centers,end]){all.set(bytes,j);j+=bytes.length}return all
 }
 function download(content,name,mime){let blob=content instanceof Blob?content:new Blob([content],{type:mime||'application/octet-stream'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+const unity=[
+'// Put this file under Assets/SimTube/Editor/SimTubeImporter.cs',
+'// Unity Editor menu: Tools > SimTube > Import scene snapshot',
+'using System;',
+'using System.IO;',
+'using UnityEngine;',
+'using UnityEditor;',
+'[Serializable] public class SimItem { public string name,kind; public float[] position,scale,color; }',
+'[Serializable] public class SimScene { public string id,title; public SimItem[] objects; }',
+'public static class SimTubeImporter {',
+' [MenuItem("Tools/SimTube/Import scene snapshot")]',
+' public static void Import() {',
+'  var path=Path.Combine(Application.dataPath,"SimTube/scene.json");',
+'  if(!File.Exists(path)) { Debug.LogError("SimTube: missing "+path); return; }',
+'  var scene=JsonUtility.FromJson<SimScene>(File.ReadAllText(path));',
+'  if(scene==null || scene.objects==null) return;',
+'  var root=new GameObject("SimTube: "+scene.id);',
+'  foreach(var it in scene.objects) {',
+'    var go=GameObject.CreatePrimitive(it.kind=="sphere"?PrimitiveType.Sphere:PrimitiveType.Cube);',
+'    go.name=it.name; go.transform.SetParent(root.transform,false);',
+'    go.transform.localPosition=new Vector3(it.position[0],it.position[1],it.position[2]);',
+'    go.transform.localScale=new Vector3(it.scale[0],it.scale[1],it.scale[2]);',
+'    var shader=Shader.Find("Universal Render Pipeline/Lit")??Shader.Find("Standard");',
+'    if(shader!=null) { var mat=new Material(shader); var col=new Color(it.color[0],it.color[1],it.color[2]);',
+'      if(mat.HasProperty("_BaseColor"))mat.SetColor("_BaseColor",col);',
+'      if(mat.HasProperty("_Color"))mat.SetColor("_Color",col);',
+'      go.GetComponent<Renderer>().sharedMaterial=mat; }',
+'  }',
+'  Selection.activeObject=root;',
+'  Debug.Log("SimTube imported "+scene.objects.Length+" static scene objects.");',
+' }',
+'}'
+].join('\n');
+const unreal=[
+'# Enable Python Editor Script Plugin, then Tools > Execute Python Script',
+'import json, os, unreal',
+'base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))',
+'with open(os.path.join(base,"scene.json"), encoding="utf8") as f: scene=json.load(f)',
+'editor=unreal.get_editor_subsystem(unreal.EditorActorSubsystem)',
+'cube=unreal.EditorAssetLibrary.load_asset("/Engine/BasicShapes/Cube.Cube")',
+'sphere=unreal.EditorAssetLibrary.load_asset("/Engine/BasicShapes/Sphere.Sphere")',
+'for it in scene["objects"]:',
+'    p,s=it["position"],it["scale"]',
+'    pos=unreal.Vector(p[0]*100,p[2]*100,p[1]*100)',
+'    actor=editor.spawn_actor_from_class(unreal.StaticMeshActor,pos,unreal.Rotator(0,0,0))',
+'    if actor is None: continue',
+'    actor.static_mesh_component.set_static_mesh(sphere if it["kind"]=="sphere" else cube)',
+'    actor.set_actor_scale3d(unreal.Vector(s[0],s[2],s[1]))',
+'    actor.set_actor_label("SimTube "+it["name"])',
+'    actor.set_folder_path("SimTube/"+scene["id"])',
+'unreal.log("SimTube static scene import complete; materials may be assigned manually.")'
+].join('\n');
+const godotProject='config_version=5\n[application]\nconfig/name="SimTube Scene"\nrun/main_scene="res://main.tscn"\n';
+const godot=[
+'[gd_scene load_steps=2 format=3]',
+'[ext_resource type="PackedScene" path="res://scene.glb" id="1"]',
+'[node name="SimTube" type="Node3D"]',
+'[node name="Snapshot" parent="." instance=ExtResource("1")]',
+'[node name="Camera3D" type="Camera3D" parent="."]',
+'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 20, 29)',
+'current = true',
+'[node name="Sun" type="DirectionalLight3D" parent="."]',
+'rotation = Vector3(-0.65, -0.75, 0)'
+].join('\n');
+const blender=[
+'# Open Blender > Scripting, then execute this script',
+'import bpy, os',
+'path=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),"scene.glb")',
+'bpy.ops.import_scene.gltf(filepath=path)',
+'print("SimTube imported static geometry; no live physics included")'
+].join('\n');
+const viewer=[
+'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SimTube GLB viewer</title>',
+'<style>body{margin:0;background:#081321;color:white;font:14px system-ui}#info{position:absolute;top:12px;left:12px;z-index:2}</style>',
+'<div id="info">SimTube 3D Snapshot · Drag to orbit · Scroll to zoom</div>',
+'<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.173.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.173.0/examples/jsm/"}}</script>',
+'<script type="module">',
+'import * as THREE from "three";',
+'import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";',
+'import {OrbitControls} from "three/addons/controls/OrbitControls.js";',
+'const scene=new THREE.Scene();scene.background=new THREE.Color("#081321");',
+'const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,1000);camera.position.set(27,20,30);',
+'const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);document.body.append(renderer.domElement);',
+'const orbit=new OrbitControls(camera,renderer.domElement);orbit.target.set(0,0,0);orbit.update();',
+'scene.add(new THREE.HemisphereLight(0xffffff,0x253451,2));',
+'const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(12,19,9);scene.add(light);',
+'new GLTFLoader().load("./scene.glb",g=>scene.add(g.scene),undefined,e=>document.getElementById("info").textContent=e.message);',
+'addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});',
+'function animate(){requestAnimationFrame(animate);orbit.update();renderer.render(scene,camera)}animate();',
+'</script></html>'
+].join('\n');
+const engineInfo={
+unity:{name:'Unity',description:'Download a Unity C# snapshot importer and editable 3D scene.',steps:['Unzip and copy Assets/SimTube into an existing Unity project.','Open Unity and choose Tools > SimTube > Import scene snapshot.','The imported geometry is editable; live physics is not included.']},
+unreal:{name:'Unreal Engine',description:'Download an Unreal Editor Python snapshot importer.',steps:['Unzip and enable Python Editor Script Plugin in Unreal Engine.','Run scripts/import_unreal.py through Tools > Execute Python Script.','The objects become static actors. Appearance may require manual materials.']},
+godot:{name:'Godot 4',description:'Open a Godot project containing a GLB snapshot.',steps:['Unzip the ZIP into a folder.','Import project.godot through Godot Project Manager.','Open main.tscn to explore the static scene.']},
+blender:{name:'Blender',description:'Import editable 3D mesh data into Blender.',steps:['Unzip the package.','In Blender choose File > Import > glTF 2.0, then scene.glb.','The included Python script is an optional import shortcut.']},
+threejs:{name:'Three.js',description:'Open a Three.js GLB viewer for your generated scene.',steps:['Unzip and host folder over HTTP, for example python3 -m http.server 8080.','Open viewer.html in a browser.','The viewer loads Three.js from a CDN; geometry is a static export.']}
+};
+function kit(scene,engine){
+if(!engineInfo[engine])throw Error('Unknown editor: '+engine);
+const s=JSON.stringify(scene,null,2)+'\n';
+const guide='# SimTube '+scene.title+'\n\nStatic 3D scene snapshot. No live simulation behaviors are included.\n\n'+engineInfo[engine].steps.map((x,i)=>(i+1)+'. '+x).join('\n')+'\n';
+const items=[['scene.json',s],['scene.glb',glb(scene)],['README.md',guide]];
+switch(engine){
+case 'unity':items.push(['Assets/SimTube/scene.json',s],['Assets/SimTube/Editor/SimTubeImporter.cs',unity]);break;
+case 'unreal':items.push(['scripts/import_unreal.py',unreal]);break;
+case 'godot':items.push(['project.godot',godotProject],['main.tscn',godot]);break;
+case 'blender':items.push(['scripts/import_blender.py',blender]);break;
+case 'threejs':items.push(['viewer.html',viewer]);break;
+}
+return zip(items);
+}
+window.SimTubeExport={makeScene,glb,zip,download,kit,engineInfo};
+})();
