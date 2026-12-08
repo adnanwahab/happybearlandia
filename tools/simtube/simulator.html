@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<title>Simulator details · SimTube</title>
+<link rel="stylesheet" href="./simulator.css" />
+</head>
+<body>
+<header class="sitebar">
+  <a class="brand" href="./index.html"><span class="brand-play">▶</span> Sim<span>Tube</span></a>
+  <span class="header-divider"></span><a class="top-link" href="/">HappyBearLandia ↗</a>
+  <span class="header-sub">Simulator studio <span class="tiny-dot">•</span> Demo</span>
+  <a class="top-link" href="./index.html">← Explore simulations</a>
+  <button class="header-button" id="copyTopLink" type="button">↗ Share</button>
+</header>
+<main class="page">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="./index.html">Explore</a><span>›</span><span id="breadcrumbCategory">Simulation</span><span>›</span><span class="current" id="breadcrumbTitle">Details</span></nav>
+  <div class="layout">
+    <article class="main-col">
+      <div class="eyebrow"><span class="live-pip"></span> PLAYABLE SIMULATION <span class="eyebrow-sep">/</span> DETAIL VIEW <span class="version-pill">BROWSER PROTOTYPE</span></div>
+      <h1 id="simTitle">Loading simulation…</h1>
+      <div class="subtitle"><span class="creator-avatar" id="creatorAvatar">S</span><strong id="creatorName">SimTube</strong><span class="verified">✓</span><span class="dot">·</span><span id="playCount">Interactive</span><span class="dot">·</span><span id="simCategory">Simulation</span></div>
+      <div class="player-shell" id="playerShell">
+        <canvas id="simCanvas" aria-label="Interactive simulation canvas"></canvas>
+        <div class="viewer-top"><div class="signal"><span class="live-pip"></span> LIVE ENGINE <small>Canvas 2D</small></div><span class="frame-label" id="frameLabel">FRAME 00000</span></div>
+        <div class="viewer-bottom">
+          <div class="viewer-toolbar"><button id="playPause" title="Pause or play" aria-label="Pause or play">Ⅱ</button><button id="restart" title="Restart" aria-label="Restart">↺</button><span id="timeDisplay">00:00</span><input id="seek" aria-label="Simulation timeline" type="range" min="0" max="3600" value="0" step="1" /><span class="length">01:00</span><button id="capture" title="Save PNG screenshot" aria-label="Save PNG screenshot">▣</button><button id="fullscreen" title="Fullscreen" aria-label="Fullscreen">⛶</button></div>
+        </div>
+      </div>
+      <div class="play-description"><span class="instruction-icon">✦</span> This is a live, procedural scene. Scrub the timeline, modify its parameters, and export the resulting scene to your 3D editor.</div>
+      <div class="actions"><button class="action-primary" id="remix">⚒ Remix parameters</button><button id="saveScene">↓ Scene JSON</button><button id="downloadGlb">↓ 3D snapshot (.glb)</button><button id="shareLink">↗ Share</button></div>
+      <section class="panel about" aria-label="About this simulation"><div class="section-label">ABOUT THIS SIMULATION</div><h2>Explore the world behind the video</h2><p id="simDesc">Interactive model.</p><div class="data-pills"><span>◉ Runs in browser</span><span>◇ Deterministic seed</span><span>▱ Exportable snapshot</span></div><div class="note"><strong>Model limitations</strong><p>The interactive scene is a stylized Canvas 2D demonstration, not a validated physical, economic, or scientific prediction. Engine exports are approximated 3D <em>snapshots</em>, not the original live simulation engine or its behaviors.</p></div></section>
+      <section class="export" id="editorExport"><div class="section-label">TAKE THE WORLD WITH YOU</div><div class="export-heading"><div><h2>Open in your favorite engine</h2><p>Export the currently selected world and import it into your 3D editor.</p></div><span class="compat">○ STATIC 3D SNAPSHOT</span></div>
+        <div class="engine-grid">
+          <button class="engine" data-engine="unity"><span class="engine-art unity-art">◈</span><span class="engine-text"><strong>Unity</strong><small>Editor starter kit</small></span><span class="engine-arrow">↗</span></button>
+          <button class="engine" data-engine="unreal"><span class="engine-art unreal-art">U</span><span class="engine-text"><strong>Unreal Engine</strong><small>Python scene builder</small></span><span class="engine-arrow">↗</span></button>
+          <button class="engine" data-engine="godot"><span class="engine-art godot-art">⬡</span><span class="engine-text"><strong>Godot 4</strong><small>Openable project</small></span><span class="engine-arrow">↗</span></button>
+          <button class="engine" data-engine="blender"><span class="engine-art blender-art">✳</span><span class="engine-text"><strong>Blender</strong><small>glTF 2.0 + script</small></span><span class="engine-arrow">↗</span></button>
+          <button class="engine" data-engine="threejs"><span class="engine-art three-art">△</span><span class="engine-text"><strong>Three.js</strong><small>WebGL viewer files</small></span><span class="engine-arrow">↗</span></button>
+        </div>
+        <p class="export-footnote">These buttons download project/import packages; browsers cannot directly launch locally installed editors. For editable geometry, use the included <code>.glb</code> file. For scene structure, use <code>scene.json</code>.</p>
+      </section>
+      <section class="panel specs"><div class="section-label">TECHNICAL DETAILS</div><div class="spec-grid"><div><small>Runtime</small><strong>Browser / Canvas 2D</strong></div><div><small>Model class</small><strong id="modelClass">Procedural visualization</strong></div><div><small>Original seed</small><strong id="seedValue">—</strong></div><div><small>Export format</small><strong>glTF 2.0 / JSON / ZIP</strong></div></div></section>
+    </article>
+    <aside class="side-col"><section class="panel controller"><div class="panel-head"><strong>✧ World controls</strong><span class="running" id="runningLabel">● RUNNING</span></div><p class="panel-intro">Changes apply to the player and your export snapshot.</p>
+      <div class="slider-group"><label for="population">Entities <output id="populationValue">500</output></label><input type="range" id="population" min="50" max="2500" step="50" value="500"/><div class="limits"><span>50</span><span>2,500</span></div></div>
+      <div class="slider-group"><label for="speed">Playback speed <output id="speedValue">1.0×</output></label><input type="range" id="speed" min="0.1" max="4" step="0.1" value="1"/></div>
+      <div class="slider-group"><label for="interaction">Interaction strength <output id="interactionValue">50%</output></label><input type="range" id="interaction" min="0" max="100" step="1" value="50"/></div>
+      <div class="slider-group"><label for="colorMode">Color palette</label><select id="colorMode"><option value="rainbow">Rainbow energy</option><option value="heat">Thermal glow</option><option value="mono">Monochrome</option></select></div>
+      <button class="reset-controls" id="resetParams">↺ Reset parameters</button>
+      </section>
+      <section class="panel metrics"><div class="panel-head"><strong>▥ Live diagnostics</strong><span class="small-meta">REAL-TIME</span></div><div class="metric-line"><span>Elapsed model time</span><strong id="metricTime">00:00</strong></div><div class="metric-line"><span>Entity budget</span><strong id="metricEntities">500</strong></div><div class="metric-line"><span>Active seed</span><strong id="metricSeed">—</strong></div><div class="metric-line"><span>Approx. frame</span><strong id="metricFrame">0</strong></div><div class="metric-line"><span>Renderer</span><strong>Canvas 2D</strong></div><div class="mini-chart"><canvas id="metricChart"></canvas></div></section>
+      <section class="recommendations"><div class="rec-head"><h3>More worlds to explore</h3><a href="./index.html">See all ↗</a></div><div id="relatedSims"></div></section>
+    </aside>
+  </div>
+</main>
+<dialog id="engineDialog" aria-labelledby="modalTitle"><div class="dialog-inner"><div class="modal-top"><div><div class="section-label">ENGINE EXPORT</div><h2 id="modalTitle">Export snapshot</h2></div><button id="closeModal" class="close-modal" aria-label="Close">×</button></div><p id="modalDescription"></p><div class="modal-ready"><span>✓</span><div><strong>Current scene is ready</strong><small id="modalStats"></small></div></div><div id="modalSteps" class="modal-steps"></div><p class="modal-note">The ZIP includes the scene data and import instructions. This exports editable 3D geometry; live behavior stays in SimTube.</p><div class="modal-actions"><button id="downloadEngine" class="action-primary">↓ Download package</button><button id="downloadModalGlb">↓ .glb only</button></div></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="./sim-core.js"></script>
+<script src="./sim-export.js"></script>
+<script src="./simulator.js"></script>
+</body>
+</html>
